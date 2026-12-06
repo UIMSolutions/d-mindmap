@@ -5,8 +5,8 @@ block content
 		header.navbar.navbar-expand-md.d-print-none
 			.container-xl
 				a.navbar-brand.d-flex.align-items-center.gap-2(href="/")
-					i.ti.ti-hierarchy-3.text-primary
-					| Mindmap
+					img(src="/img/d-mindmap.svg", width="28", height="28", alt="")
+					| D-Mindmap
 				.navbar-nav.flex-row.order-md-last
 					a.nav-link(href="/api/v1/metrics", target="_blank", title="Metriken")
 						i.ti.ti-activity

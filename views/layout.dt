@@ -3,14 +3,14 @@ html(lang="de")
 	head
 		meta(charset="utf-8")
 		meta(name="viewport", content="width=device-width, initial-scale=1")
-		title #{pageTitle} · Mindmap
+		title #{pageTitle} · D-Mindmap
 		link(rel="icon", href="/img/favicon.svg", type="image/svg+xml")
-		link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
-		link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
+		link(rel="stylesheet", href="/vendor/tabler/tabler.min.css")
+		link(rel="stylesheet", href="/vendor/tabler-icons/tabler-icons.min.css")
 		link(rel="stylesheet", href="/css/mindmap.css")
 		block head
 	body
 		block content
-		script(src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js")
-		script(src="https://unpkg.com/htmx.org@2.0.4")
+		script(src="/vendor/tabler/tabler.min.js")
+		script(src="/vendor/htmx/htmx.min.js")
 		block scripts

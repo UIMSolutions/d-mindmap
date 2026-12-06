@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 UIMSolutions -->
+<component type="desktop-application">
+  <id>io.github.UIMSolutions.DMindmap</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>D-Mindmap</name>
+  <summary>Create and organise mind maps</summary>
+  <summary xml:lang="de">Mindmaps erstellen und strukturieren</summary>
+  <developer id="io.github.uimsolutions">
+    <name>UIMSolutions</name>
+  </developer>
+  <description>
+    <p>
+      D-Mindmap is a fast, keyboard-friendly mind mapping application. Ideas are
+      laid out on an infinite canvas, can be dragged around, coloured, folded and
+      arranged automatically.
+    </p>
+    <p xml:lang="de">
+      D-Mindmap ist eine schnelle, tastaturfreundliche Mindmap-Anwendung. Ideen liegen
+      auf einer unendlichen Arbeitsfläche, lassen sich verschieben, einfärben,
+      einklappen und automatisch anordnen.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Keyboard workflow: Tab adds a child, Enter a sibling, F2 edits</li>
+      <li>Drag whole branches, re-attach them with Shift + drag</li>
+      <li>Automatic radial and tree layouts, minimap, zoom</li>
+      <li>Export to PNG, SVG, Markdown, OPML, FreeMind and JSON</li>
+      <li>Import from Markdown, plain text outlines, OPML, FreeMind/Freeplane and JSON</li>
+      <li>All data stays local on your computer</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.UIMSolutions.DMindmap.desktop</launchable>
+  <icon type="remote" width="128" height="128">https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/build/linux/io.github.UIMSolutions.DMindmap.svg</icon>
+  <url type="homepage">https://github.com/UIMSolutions/d-mindmap</url>
+  <url type="bugtracker">https://github.com/UIMSolutions/d-mindmap/issues</url>
+  <url type="vcs-browser">https://github.com/UIMSolutions/d-mindmap</url>
+  <url type="contribute">https://github.com/UIMSolutions/d-mindmap/blob/main/CONTRIBUTING.md</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Editing a mind map</caption>
+      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/docs/screenshots/editor.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Tree layout</caption>
+      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/docs/screenshots/tree.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Overview of all mind maps</caption>
+      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/docs/screenshots/overview.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>mindmap</keyword>
+    <keyword>brainstorming</keyword>
+    <keyword>outline</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <releases>
+    <release version="0.1.0" date="2026-12-06">
+      <description>
+        <p>First public release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

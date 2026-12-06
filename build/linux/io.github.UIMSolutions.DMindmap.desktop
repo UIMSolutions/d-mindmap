@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=D-Mindmap
+GenericName=Mind Map Editor
+GenericName[de]=Mindmap-Editor
+Comment=Create and organise mind maps
+Comment[de]=Mindmaps erstellen und strukturieren
+Exec=d-mindmap-desktop
+Icon=io.github.UIMSolutions.DMindmap
+Terminal=false
+Categories=Office;
+Keywords=mindmap;mind map;brainstorming;outline;ideas;opml;freemind;
+Keywords[de]=Mindmap;Brainstorming;Gliederung;Ideen;opml;freemind;
+StartupNotify=true
+StartupWMClass=io.github.UIMSolutions.DMindmap

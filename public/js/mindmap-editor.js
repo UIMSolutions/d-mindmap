@@ -114,7 +114,7 @@
     }
     if (selectedId && !byId.has(selectedId)) selectedId = null;
     if (document.activeElement !== titleInput) titleInput.value = data.title;
-    document.title = data.title + ' · Mindmap';
+    document.title = data.title + ' · D-Mindmap';
     updateToolbar();
     scheduleRender();
   }

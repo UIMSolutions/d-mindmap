@@ -1,0 +1,16 @@
+D-Mindmap
+Copyright 2026 UIMSolutions
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It bundles the following third-party components (see public/vendor/*/LICENSE):
+
+  * Tabler (https://tabler.io)                 - MIT License, Copyright (c) 2018-2025 The Tabler Authors
+  * Tabler Icons (https://tabler.io/icons)     - MIT License, Copyright (c) 2020-2024 Paweł Kuna
+  * htmx (https://htmx.org)                    - Zero-Clause BSD License
+
+and is built with:
+
+  * vibe.d (https://vibed.org)                 - MIT License
+  * dxml (https://github.com/jmdavis/dxml)     - Boost Software License 1.0
+  * webview / webviewd (desktop build)         - MIT License

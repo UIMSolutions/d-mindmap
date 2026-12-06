@@ -10,16 +10,17 @@
 	},
 	"storage": {
 		"kind": "file",
-		"dataDir": "data/mindmaps"
+		"dataDir": ""
 	},
 	"logging": {
 		"level": "info"
 	},
 	"desktop": {
-		"title": "Mindmap",
+		"title": "D-Mindmap",
 		"width": 1400,
 		"height": 900,
-		"debug": false
+		"debug": false,
+		"port": 0
 	},
 	"exports": {
 		"dir": ""
