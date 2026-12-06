@@ -1,12 +1,13 @@
 *.a
 build/bin/
+build/flathub/out/
 data/exports/
 data/mindmaps/*.json
+d-mindmap
+d-mindmap-test-*
 .dub/
 .dub-home/
 .flatpak-build/
 .flatpak-builder/
-d-mindmap
-d-mindmap-test-*
 *.o
 .yamlink/

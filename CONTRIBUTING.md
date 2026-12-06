@@ -34,6 +34,7 @@ Das Projekt folgt einer Clean-/Hexagonal-Architektur (siehe [README](README.md#a
 
 1. Version in `CHANGELOG.md`, `build/linux/*.metainfo.xml` (`<release>`) und `build/aur/PKGBUILD` setzen.
 2. Tag `vX.Y.Z` pushen – `release.yml` baut Tarball, .deb, Flatpak-Bundle und Docker-Image.
-3. Flathub: Manifest im Repo `flathub/io.github.UIMSolutions.DMindmap` auf den neuen Tag/Commit setzen.
+3. Flathub: `build/flathub/prepare-submission.py vX.Y.Z` und das Ergebnis ins Repo
+   `flathub/io.github.UIMSolutions.DMindmap` übernehmen (Erst-Einreichung: [SUBMISSION.md](build/flathub/SUBMISSION.md)).
 
 Mit dem Einreichen eines Beitrags stimmst du zu, dass er unter der Apache License 2.0 steht.

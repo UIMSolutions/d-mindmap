@@ -32,7 +32,6 @@
     </ul>
   </description>
   <launchable type="desktop-id">io.github.UIMSolutions.DMindmap.desktop</launchable>
-  <icon type="remote" width="128" height="128">https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/build/linux/io.github.UIMSolutions.DMindmap.svg</icon>
   <url type="homepage">https://github.com/UIMSolutions/d-mindmap</url>
   <url type="bugtracker">https://github.com/UIMSolutions/d-mindmap/issues</url>
   <url type="vcs-browser">https://github.com/UIMSolutions/d-mindmap</url>
@@ -40,15 +39,15 @@
   <screenshots>
     <screenshot type="default">
       <caption>Editing a mind map</caption>
-      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/docs/screenshots/editor.png</image>
+      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/v0.1.0/docs/screenshots/editor.png</image>
     </screenshot>
     <screenshot>
       <caption>Tree layout</caption>
-      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/docs/screenshots/tree.png</image>
+      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/v0.1.0/docs/screenshots/tree.png</image>
     </screenshot>
     <screenshot>
       <caption>Overview of all mind maps</caption>
-      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/main/docs/screenshots/overview.png</image>
+      <image>https://raw.githubusercontent.com/UIMSolutions/d-mindmap/v0.1.0/docs/screenshots/overview.png</image>
     </screenshot>
   </screenshots>
   <categories>
@@ -59,6 +58,10 @@
     <keyword>brainstorming</keyword>
     <keyword>outline</keyword>
   </keywords>
+  <branding>
+    <color type="primary" scheme_preference="light">#a5c8f0</color>
+    <color type="primary" scheme_preference="dark">#1d273b</color>
+  </branding>
   <content_rating type="oars-1.1"/>
   <supports>
     <control>pointing</control>
@@ -69,6 +72,7 @@
   </requires>
   <releases>
     <release version="0.1.0" date="2026-12-06">
+      <url type="details">https://github.com/UIMSolutions/d-mindmap/releases/tag/v0.1.0</url>
       <description>
         <p>First public release.</p>
       </description>

@@ -5,12 +5,12 @@
 #   flatpak-builder --user --install --force-clean .flatpak-build build/flatpak/io.github.UIMSolutions.DMindmap.yml
 id: io.github.UIMSolutions.DMindmap
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.ldc
   # the LDC extension links against the SDK's LLVM extension
-  - org.freedesktop.Sdk.Extension.llvm20
+  - org.freedesktop.Sdk.Extension.llvm22
 command: d-mindmap-desktop
 finish-args:
   - --share=ipc
@@ -22,7 +22,7 @@ finish-args:
   # no --share=network: the embedded server only listens on the sandbox's loopback
 build-options:
   append-path: /usr/lib/sdk/ldc/bin
-  append-ld-library-path: /usr/lib/sdk/ldc/lib:/usr/lib/sdk/llvm20/lib
+  append-ld-library-path: /usr/lib/sdk/ldc/lib:/usr/lib/sdk/llvm22/lib
 modules:
   - name: d-mindmap
     buildsystem: simple

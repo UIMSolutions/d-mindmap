@@ -84,7 +84,8 @@ Ressourcen (`public/`, `config/`) werden gesucht in `$MINDMAP_RESOURCE_DIR`,
 
 | Ziel | Dateien |
 |---|---|
-| Flatpak | `build/flatpak/` – Manifest, `build.sh`, `dub-sources.json` (Offline-Quellen, mit `generate-dub-sources.py` neu erzeugen) |
+| Flatpak | `build/flatpak/` – Manifest (GNOME 51), `build.sh`, `dub-sources.json` (Offline-Quellen, mit `generate-dub-sources.py` neu erzeugen) |
+| Flathub-Einreichung | `build/flathub/` – [SUBMISSION.md](build/flathub/SUBMISSION.md), `prepare-submission.py vX.Y.Z` |
 | Docker | `build/docker/Dockerfile` |
 | AUR | `build/aur/PKGBUILD` |
 | .deb / Tarball / Flatpak-Bundle / Docker-Image | automatisch per `.github/workflows/release.yml` bei Tags `v*` |
