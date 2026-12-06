@@ -1,11 +1,11 @@
 {
-	"name": "mindmap",
-	"description": "Mindmap application - vibe.d backend (clean hexagonal architecture) with SVG/Canvas editor, browser or WebView desktop.",
+	"name": "d-mindmap",
+	"description": "D-Mindmap: mind mapping app with a vibe.d backend (clean hexagonal architecture) and an SVG/Canvas editor - runs in the browser or as a WebView desktop app.",
 	"authors": [
-		"Oz"
+		"UIMSolutions"
 	],
 	"license": "Apache-2.0",
-	"copyright": "Copyright © 2026",
+	"copyright": "Copyright © 2026, UIMSolutions",
 	"targetPath": "build/bin",
 	"mainSourceFile": "source/app.d",
 	"sourcePaths": [
@@ -28,12 +28,12 @@
 		{
 			"name": "server",
 			"targetType": "executable",
-			"targetName": "mindmap"
+			"targetName": "d-mindmap"
 		},
 		{
 			"name": "desktop",
 			"targetType": "executable",
-			"targetName": "mindmap-desktop",
+			"targetName": "d-mindmap-desktop",
 			"versions": [
 				"MindmapDesktop"
 			],
@@ -41,5 +41,6 @@
 				"webviewd": "~>1.0.2"
 			}
 		}
-	]
+	],
+	"homepage": "https://github.com/UIMSolutions/d-mindmap"
 }
