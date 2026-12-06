@@ -1,0 +1,112 @@
+extends layout
+
+block content
+	.page
+		header.navbar.navbar-expand-md.d-print-none
+			.container-xl
+				a.navbar-brand.d-flex.align-items-center.gap-2(href="/")
+					i.ti.ti-hierarchy-3.text-primary
+					| Mindmap
+				.navbar-nav.flex-row.order-md-last
+					a.nav-link(href="/api/v1/metrics", target="_blank", title="Metriken")
+						i.ti.ti-activity
+		.page-wrapper
+			.page-header.d-print-none
+				.container-xl
+					.row.g-2.align-items-center
+						.col
+							.page-pretitle Übersicht
+							h2.page-title Meine Mindmaps
+						.col-12.col-md-auto
+							form.d-flex.gap-2(method="post", action="/mindmaps")
+								input.form-control(type="text", name="title", placeholder="Titel der neuen Mindmap …", required=true, maxlength="200", autofocus=true)
+								button.btn.btn-primary.text-nowrap(type="submit")
+									i.ti.ti-plus.me-1
+									| Erstellen
+								button.btn.text-nowrap(type="button", data-bs-toggle="modal", data-bs-target="#import-modal")
+									i.ti.ti-file-import.me-1
+									| Importieren
+			.page-body
+				.container-xl
+					- if (maps.length == 0)
+						.empty
+							.empty-icon
+								i.ti.ti-bulb(style="font-size: 3rem")
+							p.empty-title Noch keine Mindmaps
+							p.empty-subtitle.text-secondary Lege oben deine erste Mindmap an – dann geht's direkt in den Editor.
+					.row.row-cards
+						- foreach (m; maps)
+							.col-sm-6.col-lg-4(id="map-#{m.id}")
+								.card.card-link.card-link-pop
+									.card-status-top.bg-primary
+									.card-body
+										h3.card-title.mb-1
+											a.text-reset(href="/mindmaps/#{m.id}")= m.title
+										.text-secondary.small
+											i.ti.ti-circles-relation.me-1
+											| #{m.nodeCount} Knoten
+											span.mx-2 ·
+											i.ti.ti-clock.me-1
+											span.js-date(data-date="#{m.updatedAt}")= m.updatedAt[0 .. 10]
+									.card-footer.d-flex.gap-2
+										a.btn.btn-primary.btn-sm(href="/mindmaps/#{m.id}")
+											i.ti.ti-pencil.me-1
+											| Öffnen
+										.dropdown
+											button.btn.btn-sm(data-bs-toggle="dropdown")
+												i.ti.ti-download.me-1
+												| Export
+											.dropdown-menu
+												- foreach (fmt; [["png", "PNG-Bild", "ti-photo"], ["svg", "SVG-Grafik", "ti-vector"]])
+													a.dropdown-item(href="/mindmaps/#{m.id}?export=#{fmt[0]}")
+														i.ti.me-2(class="#{fmt[2]}")
+														| #{fmt[1]}
+												.dropdown-divider
+												- foreach (fmt; [["md", "Markdown", "ti-markdown"], ["opml", "OPML", "ti-list-tree"], ["mm", "FreeMind", "ti-sitemap"], ["json", "JSON (verlustfrei)", "ti-braces"]])
+													a.dropdown-item(href=(desktop ? "/mindmaps/" ~ m.id ~ "?export=" ~ fmt[0] : "/mindmaps/" ~ m.id ~ "/export." ~ fmt[0]))
+														i.ti.me-2(class="#{fmt[2]}")
+														| #{fmt[1]}
+										button.btn.btn-ghost-danger.btn-sm.ms-auto(hx-delete="/mindmaps/#{m.id}", hx-target="#map-#{m.id}", hx-swap="outerHTML", hx-confirm="Diese Mindmap wirklich löschen?", title="Löschen")
+											i.ti.ti-trash
+
+	#import-modal.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
+		.modal-dialog.modal-dialog-centered
+			form.modal-content(method="post", action="/mindmaps/import", enctype="multipart/form-data", hx-post="/mindmaps/import", hx-encoding="multipart/form-data", hx-target="#import-error", hx-swap="innerHTML")
+				.modal-header
+					h5.modal-title
+						i.ti.ti-file-import.me-2
+						| Mindmap importieren
+					button.btn-close(type="button", data-bs-dismiss="modal", aria-label="Schließen")
+				.modal-body
+					.mb-3
+						label.form-label(for="import-file") Datei
+						input#import-file.form-control(type="file", name="file", accept=".md,.markdown,.txt,.opml,.xml,.mm,.json")
+						.form-hint Markdown/Text, OPML, FreeMind (.mm) oder JSON-Export dieser App.
+					.mb-3
+						label.form-label(for="import-content") … oder Text einfügen
+						textarea#import-content.form-control.font-monospace(name="content", rows="7", placeholder=("# Projekt\n## Ziele\n- Umsatz steigern\n  - Q1\n- Kosten senken"))
+					.row.g-2
+						.col-sm-5
+							label.form-label(for="import-format") Format
+							select#import-format.form-select(name="format")
+								option(value="auto", selected=true) Automatisch
+								option(value="markdown") Markdown / Text
+								option(value="opml") OPML
+								option(value="freemind") FreeMind (.mm)
+								option(value="json") JSON
+						.col-sm-7
+							label.form-label(for="import-title") Titel (optional)
+							input#import-title.form-control(type="text", name="title", maxlength="200", placeholder="aus dem Dokument")
+					#import-error.mt-3
+				.modal-footer
+					button.btn.btn-link.link-secondary(type="button", data-bs-dismiss="modal") Abbrechen
+					button.btn.btn-primary.ms-auto(type="submit")
+						i.ti.ti-upload.me-1
+						| Importieren
+
+block scripts
+	script.
+		document.querySelectorAll('.js-date').forEach(function (el) {
+			var d = new Date(el.dataset.date);
+			if (!isNaN(d)) el.textContent = d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+		});

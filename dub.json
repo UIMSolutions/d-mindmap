@@ -1,0 +1,45 @@
+{
+	"name": "mindmap",
+	"description": "Mindmap application - vibe.d backend (clean hexagonal architecture) with SVG/Canvas editor, browser or WebView desktop.",
+	"authors": [
+		"Oz"
+	],
+	"license": "Apache-2.0",
+	"copyright": "Copyright © 2026",
+	"targetPath": "build/bin",
+	"mainSourceFile": "source/app.d",
+	"sourcePaths": [
+		"source"
+	],
+	"importPaths": [
+		"source"
+	],
+	"stringImportPaths": [
+		"views"
+	],
+	"dependencies": {
+		"vibe-d": "~>0.10.7",
+		"dxml": "~>0.4.5"
+	},
+	"buildRequirements": [
+		"silenceDeprecations"
+	],
+	"configurations": [
+		{
+			"name": "server",
+			"targetType": "executable",
+			"targetName": "mindmap"
+		},
+		{
+			"name": "desktop",
+			"targetType": "executable",
+			"targetName": "mindmap-desktop",
+			"versions": [
+				"MindmapDesktop"
+			],
+			"dependencies": {
+				"webviewd": "~>1.0.2"
+			}
+		}
+	]
+}

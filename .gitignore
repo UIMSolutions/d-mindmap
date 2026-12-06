@@ -1,0 +1,8 @@
+.yamlink/
+.dub/
+build/bin/
+*.o
+*.a
+mindmap
+mindmap-test-*
+data/mindmaps/*.json

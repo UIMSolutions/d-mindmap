@@ -1,0 +1,126 @@
+extends layout
+
+block content
+	.mm-app(data-map-id="#{mapId}", data-desktop=(desktop ? "true" : "false"))
+		header.navbar.mm-toolbar.d-print-none
+			.container-fluid.gap-2.flex-nowrap
+				a.btn.btn-ghost-secondary.btn-icon(href="/", title="Zur Übersicht")
+					i.ti.ti-arrow-left
+				input#mm-title.form-control.form-control-flush.mm-title(type="text", value="#{pageTitle}", maxlength="200", title="Titel")
+				.btn-list.flex-nowrap.ms-auto
+					.btn-group
+						button.btn.btn-icon(data-action="add-child", title="Kind hinzufügen (Tab)")
+							i.ti.ti-subtask
+						button.btn.btn-icon(data-action="add-sibling", title="Geschwister hinzufügen (Enter)")
+							i.ti.ti-row-insert-bottom
+						button.btn.btn-icon(data-action="edit", title="Text bearbeiten (F2 / Doppelklick)")
+							i.ti.ti-cursor-text
+						button.btn.btn-icon(data-action="toggle", title="Ein-/Ausklappen (Leertaste)")
+							i.ti.ti-fold
+						button.btn.btn-icon.text-danger(data-action="delete", title="Löschen (Entf)")
+							i.ti.ti-trash
+					.dropdown
+						button.btn(data-bs-toggle="dropdown", title="Farbe")
+							i.ti.ti-palette.me-1
+							span#mm-color-dot.mm-color-dot
+						.dropdown-menu.dropdown-menu-end.p-2
+							#mm-swatches.mm-swatches
+							label.form-check.mt-2.mb-0
+								input#mm-color-branch.form-check-input(type="checkbox", checked=true)
+								span.form-check-label Ganzen Ast färben
+					select#mm-shape.form-select.mm-shape-select(title="Form")
+						option(value="rounded") Abgerundet
+						option(value="rectangle") Rechteck
+						option(value="pill") Pille
+						option(value="ellipse") Ellipse
+					.btn-group
+						button.btn(data-action="layout-radial", title="Radial anordnen")
+							i.ti.ti-chart-donut-3.me-1
+							| Radial
+						button.btn(data-action="layout-tree", title="Als Baum anordnen")
+							i.ti.ti-binary-tree-2.me-1
+							| Baum
+					.btn-group
+						button.btn.btn-icon(data-action="zoom-out", title="Verkleinern (-)")
+							i.ti.ti-zoom-out
+						button.btn.btn-icon(data-action="zoom-fit", title="Einpassen (0)")
+							i.ti.ti-focus-centered
+						button.btn.btn-icon(data-action="zoom-in", title="Vergrößern (+)")
+							i.ti.ti-zoom-in
+					.dropdown
+						button.btn.btn-primary(data-bs-toggle="dropdown")
+							i.ti.ti-download.me-1
+							| Export
+						.dropdown-menu.dropdown-menu-end
+							a.dropdown-item(href="#", data-bs-toggle="modal", data-bs-target="#png-modal")
+								i.ti.ti-photo.me-2
+								| PNG-Bild …
+							a.dropdown-item(href="#", data-action="export", data-format="svg")
+								i.ti.ti-vector.me-2
+								| SVG-Grafik
+							.dropdown-divider
+							- foreach (fmt; [["md", "Markdown", "ti-markdown"], ["opml", "OPML", "ti-list-tree"], ["mm", "FreeMind", "ti-sitemap"], ["json", "JSON (verlustfrei)", "ti-braces"]])
+								a.dropdown-item(href="/mindmaps/#{mapId}/export.#{fmt[0]}", data-action="export", data-format="#{fmt[0]}")
+									i.ti.me-2(class="#{fmt[2]}")
+									| #{fmt[1]}
+					button.btn(data-action="import", title="Datei als Teilbaum unter dem ausgewählten Knoten importieren")
+						i.ti.ti-file-import.me-1
+						| Import
+					input#mm-import-file(type="file", accept=".md,.markdown,.txt,.opml,.xml,.mm,.json", hidden=true)
+		main.mm-stage
+			svg#mm-svg(xmlns="http://www.w3.org/2000/svg")
+				defs
+					pattern#mm-grid(width="24", height="24", patternUnits="userSpaceOnUse")
+						circle(cx="1", cy="1", r="1", fill="var(--mm-grid)")
+					filter#mm-shadow(x="-20%", y="-20%", width="140%", height="160%")
+						feDropShadow(dx="0", dy="2", stdDeviation="3", flood-opacity="0.15")
+				rect#mm-grid-rect(width="100%", height="100%", fill="url(#mm-grid)")
+				g#mm-viewport
+					g#mm-edges
+					g#mm-nodes
+			input#mm-editor.mm-inline-editor(type="text", maxlength="1000", hidden=true)
+			canvas#mm-minimap.mm-minimap(width="220", height="150", title="Übersicht – klicken zum Springen")
+			.mm-hint.text-secondary
+				kbd Tab
+				|  Kind  
+				kbd Enter
+				|  Geschwister  
+				kbd F2
+				|  Bearbeiten  
+				kbd Entf
+				|  Löschen  
+				kbd Shift
+				| +Ziehen auf Knoten: Umhängen
+			.mm-status
+				span#mm-status.badge.bg-green-lt Gespeichert
+			#mm-toast.mm-toast(hidden=true)
+		#png-modal.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
+			.modal-dialog.modal-sm.modal-dialog-centered
+				.modal-content
+					.modal-header
+						h5.modal-title PNG exportieren
+						button.btn-close(type="button", data-bs-dismiss="modal", aria-label="Schließen")
+					.modal-body
+						.mb-3
+							label.form-label Auflösung
+							.form-selectgroup.w-100
+								- foreach (sc; ["1", "2", "3", "4"])
+									label.form-selectgroup-item.flex-fill
+										input.form-selectgroup-input(type="radio", name="png-scale", value=sc, checked=(sc == "2"))
+										span.form-selectgroup-label #{sc}×
+						.mb-3
+							label.form-label Hintergrund
+							select#png-background.form-select
+								option(value="#ffffff", selected=true) Weiß
+								option(value="#f6f8fb") Hellgrau (wie Editor)
+								option(value="transparent") Transparent
+						label.form-check.mb-0
+							input#png-grid.form-check-input(type="checkbox")
+							span.form-check-label Punktraster mit exportieren
+					.modal-footer
+						button.btn.btn-primary.w-100(type="button", data-bs-dismiss="modal", data-action="export", data-format="png")
+							i.ti.ti-download.me-1
+							| PNG erstellen
+
+block scripts
+	script(src="/js/mindmap-editor.js")

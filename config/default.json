@@ -1,0 +1,27 @@
+{
+	"server": {
+		"host": "127.0.0.1",
+		"port": 8090,
+		"tls": {
+			"enabled": false,
+			"certFile": "",
+			"keyFile": ""
+		}
+	},
+	"storage": {
+		"kind": "file",
+		"dataDir": "data/mindmaps"
+	},
+	"logging": {
+		"level": "info"
+	},
+	"desktop": {
+		"title": "Mindmap",
+		"width": 1400,
+		"height": 900,
+		"debug": false
+	},
+	"exports": {
+		"dir": ""
+	}
+}
