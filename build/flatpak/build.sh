@@ -6,7 +6,7 @@ PREFIX="${1:-/app}"
 export DUB_HOME="$PWD/.dub-home"
 mkdir -p "$DUB_HOME"
 sh ./dub-register.sh
-DUB="dub --skip-registry=all --compiler=ldc2"
-$DUB build -b release -c server
-$DUB build -b release -c desktop
+OPTS="--skip-registry=all --compiler=ldc2 -b release"
+dub build $OPTS -c server
+dub build $OPTS -c desktop
 sh build/scripts/install.sh "$PREFIX"

@@ -12,8 +12,23 @@ import hashlib
 import json
 import pathlib
 import sys
+import time
 import urllib.parse
 import urllib.request
+
+
+def fetch(url, attempts=4):
+    """Downloads url (following redirects) with timeout and retries; returns (bytes, final_url)."""
+    req = urllib.request.Request(url, headers={"User-Agent": "flatpak-dub-sources-generator"})
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return resp.read(), resp.geturl()
+        except OSError as e:
+            if attempt == attempts:
+                raise
+            print(f"  retry {attempt} for {url}: {e}", file=sys.stderr)
+            time.sleep(2 * attempt)
 
 HERE = pathlib.Path(__file__).resolve().parent
 selections = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent.parent / "dub.selections.json"
@@ -24,10 +39,7 @@ for name, version in sorted(versions.items()):
     if isinstance(version, dict):  # path or repository based selection
         sys.exit(f"{name}: only registry versions are supported, got {version}")
     url = f"https://code.dlang.org/packages/{name}/{urllib.parse.quote(version, safe='')}.zip"
-    req = urllib.request.Request(url, headers={"User-Agent": "flatpak-dub-sources-generator"})
-    with urllib.request.urlopen(req) as resp:
-        data = resp.read()
-        final_url = resp.geturl()
+    data, final_url = fetch(url)
     sha = hashlib.sha256(data).hexdigest()
     dest = f"dub-packages/{name}-{version}"
     sources.append({"type": "archive", "archive-type": "zip", "url": final_url,

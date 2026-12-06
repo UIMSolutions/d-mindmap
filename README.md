@@ -1,9 +1,28 @@
-# Mindmap – vibe.d + SVG/Canvas + WebView
+# D-Mindmap
 
-Mindmap-Anwendung mit einem **D/vibe.d 0.10.7**-Backend in **Clean-/Hexagonal-Architektur**
-und einem Editor auf Basis von **SVG** (Knoten & Kanten), **HTML5 Canvas** (Textmessung,
-Minimap, PNG-Export) sowie **tabler.io + htmx** für die serverseitig gerenderten Seiten.
-Läuft als Webserver im Browser oder als Desktop-App in einem nativen **WebView**-Fenster.
+[![CI](https://github.com/UIMSolutions/d-mindmap/actions/workflows/ci.yml/badge.svg)](https://github.com/UIMSolutions/d-mindmap/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
+Schnelle, tastaturfreundliche Mindmap-Anwendung für Linux – als Desktop-App (WebView) oder
+als Webserver im Browser. Backend in **D/vibe.d 0.10.7** mit **Clean-/Hexagonal-Architektur**,
+Editor mit **SVG** (Knoten & Kanten) und **HTML5 Canvas** (Textmessung, Minimap, PNG-Export),
+Oberfläche mit **tabler.io + htmx** (lokal mitgeliefert, funktioniert offline).
+
+![Editor](docs/screenshots/editor.png)
+
+## Installation
+
+| Weg | Befehl |
+|---|---|
+| Flatpak (Flathub) | `flatpak install flathub io.github.UIMSolutions.DMindmap` |
+| Flatpak-Bundle (Release) | `flatpak install --user d-mindmap.flatpak` |
+| Debian/Ubuntu | `sudo apt install ./d-mindmap_<version>_amd64.deb` |
+| Arch (AUR) | `yay -S d-mindmap` |
+| Docker (Server) | `docker run -p 8090:8090 -v d-mindmap:/data ghcr.io/uimsolutions/d-mindmap` |
+| Aus den Quellen | siehe [Start](#start) und `build/scripts/install.sh` |
+
+Daten liegen unter `~/.local/share/d-mindmap/mindmaps/` (Flatpak: `~/.var/app/io.github.UIMSolutions.DMindmap/data/…`),
+eigene Einstellungen optional in `~/.config/d-mindmap/config.json`.
 
 ## Funktionen
 
@@ -39,41 +58,57 @@ Läuft als Webserver im Browser oder als Desktop-App in einem nativen **WebView*
 
 ## Start
 
-Voraussetzungen: `dmd` oder `ldc2`, `dub`.
+Voraussetzungen: `ldc2` oder `dmd`, `dub`, `libssl-dev`.
 
 ```bash
 # Server-Modus (Browser)
 dub run -- --open              # http://127.0.0.1:8090
 dub run -- --port 9000 --storage memory
 
-# Desktop-Modus (WebView, Linux benötigt WebKitGTK-Header)
+# Desktop-Modus (WebView, benötigt WebKitGTK-Header)
 sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev
-dub run -c desktop
+dub run -c desktop             # wählt automatisch einen freien lokalen Port
 
 # Tests
 dub test
+
+# Installation (Binaries aus build/bin, Ressourcen nach PREFIX/share/d-mindmap)
+dub build -b release -c server && dub build -b release -c desktop
+sudo build/scripts/install.sh /usr/local
 ```
 
-Die Binaries landen in `build/bin/`. Beim Start aus dem Projektverzeichnis werden
-`config/`, `public/` und `data/` relativ gefunden.
+Ressourcen (`public/`, `config/`) werden gesucht in `$MINDMAP_RESOURCE_DIR`,
+`<bin>/../share/d-mindmap` und – im Quellbaum – `<bin>/../..`.
 
-> Die Seiten laden tabler.io, Tabler Icons und htmx vom CDN (jsdelivr/unpkg).
-> Für vollständig offline nutzbare Desktop-Builds die Dateien nach `public/vendor/` legen
-> und die Links in `views/layout.dt` anpassen.
+## Pakete bauen
+
+| Ziel | Dateien |
+|---|---|
+| Flatpak | `build/flatpak/` – Manifest, `build.sh`, `dub-sources.json` (Offline-Quellen, mit `generate-dub-sources.py` neu erzeugen) |
+| Docker | `build/docker/Dockerfile` |
+| AUR | `build/aur/PKGBUILD` |
+| .deb / Tarball / Flatpak-Bundle / Docker-Image | automatisch per `.github/workflows/release.yml` bei Tags `v*` |
+| Desktop-Integration | `build/linux/` – `.desktop`, AppStream-`metainfo.xml`, Icon |
+
+```bash
+flatpak-builder --user --install --force-clean .flatpak-build build/flatpak/io.github.UIMSolutions.DMindmap.yml
+flatpak run io.github.UIMSolutions.DMindmap
+```
 
 ## Konfiguration
 
-Reihenfolge (niedrig → hoch): Defaults im Code → `config/default.json` → Umgebungsvariablen → CLI.
+Reihenfolge (niedrig → hoch): Defaults im Code → mitgeliefertes `config/default.json` →
+`~/.config/d-mindmap/config.json` → Umgebungsvariablen → CLI.
 
 | Variable | CLI | Bedeutung | Default |
 |---|---|---|---|
-| `MINDMAP_CONFIG` | `--config` | Pfad der Config-Datei | `config/default.json` |
+| `MINDMAP_CONFIG` | `--config` | genau diese Config-Datei verwenden | mitgelieferte Defaults + User-Datei |
 | `MINDMAP_HOST` | `--host` | Bind-Adresse | `127.0.0.1` |
 | `MINDMAP_PORT` | `--port` | Port | `8090` |
 | `MINDMAP_STORAGE` | `--storage` | `file` \| `memory` | `file` |
-| `MINDMAP_DATA_DIR` | `--data-dir` | Ablage der JSON-Dateien | `data/mindmaps` |
+| `MINDMAP_DATA_DIR` | `--data-dir` | Ablage der JSON-Dateien | `$XDG_DATA_HOME/d-mindmap/mindmaps` |
 | `MINDMAP_LOG_LEVEL` | `--log-level` | `trace`…`error` | `info` |
-| `MINDMAP_EXPORT_DIR` | – | Ziel für serverseitige Exporte (Desktop) | `$XDG_DOWNLOAD_DIR`, `~/Downloads`, sonst `data/exports` |
+| `MINDMAP_EXPORT_DIR` | – | Ziel für serverseitige Exporte (Desktop) | `$XDG_DOWNLOAD_DIR`, `~/Downloads`, sonst `$XDG_DATA_HOME/d-mindmap/exports` |
 | `MINDMAP_TLS_CERT` + `MINDMAP_TLS_KEY` | – | aktiviert HTTPS | aus |
 
 ## REST-API (`/api/v1`)
@@ -130,9 +165,17 @@ source/
     persistence/                 records, mappers, storages (Datei/Memory, Export-Verzeichnis), repositories
     presentation/                rest, http (Server, SSE, Health), web (Diet), cli, webview
 views/                           Diet-Templates (tabler.io, htmx)
-public/                          Editor-JS (SVG/Canvas), CSS, Favicon
-config/  data/  docs/  tests/  build/
+public/                          Editor-JS (SVG/Canvas), CSS, Icons, vendor/ (tabler, htmx)
+build/                           linux/ flatpak/ docker/ aur/ scripts/
+config/  data/  docs/  tests/
 ```
 
 Abhängigkeiten zeigen nur nach innen: `presentation → ports ← application → domain`,
 `persistence → ports/domain`. Details: [docs/naf.md](docs/naf.md), [docs/uml.md](docs/uml.md).
+
+## Mitmachen & Lizenz
+
+Beiträge sind willkommen – siehe [CONTRIBUTING.md](CONTRIBUTING.md) und [CHANGELOG.md](CHANGELOG.md).
+
+D-Mindmap steht unter der [Apache License 2.0](LICENSE). Mitgelieferte Drittkomponenten
+(tabler.io, Tabler Icons – MIT; htmx – 0BSD) sind in [NOTICE](NOTICE) aufgeführt.

@@ -4,7 +4,7 @@ module uim.mindmap.presentation.webview;
 
 version (MindmapDesktop):
 
-import core.sync.event : Event;
+import core.sync.semaphore : Semaphore;
 import core.thread : Thread;
 import std.string : toStringz;
 import vibe.core.core : runEventLoop;
@@ -24,8 +24,7 @@ version (linux) private extern (C) nothrow @nogc
 /// native webview on the main thread (GTK requirement).
 int runDesktop(AppConfig cfg, void delegate() startServer)
 {
-    Event ready;
-    ready.initialize(true, false);
+    auto ready = new Semaphore(0); // portable across druntime versions
     shared bool failed;
 
     auto serverThread = new Thread({
@@ -37,10 +36,10 @@ int runDesktop(AppConfig cfg, void delegate() startServer)
         {
             logError("Server-Start fehlgeschlagen: %s", e.msg);
             failed = true;
-            ready.setIfInitialized();
+            ready.notify();
             return;
         }
-        ready.setIfInitialized();
+        ready.notify();
         runEventLoop();
     });
     serverThread.isDaemon = true;
