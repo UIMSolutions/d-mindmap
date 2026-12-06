@@ -1,0 +1,36 @@
+# Flatpak manifest for D-Mindmap (desktop: vibe.d server + WebKitGTK webview).
+# Regenerate dub-sources.json after dependency changes:
+#   build/flatpak/generate-dub-sources.py
+# Local test build:
+#   flatpak-builder --user --install --force-clean .flatpak-build build/flatpak/io.github.UIMSolutions.DMindmap.yml
+id: io.github.UIMSolutions.DMindmap
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.ldc
+command: d-mindmap-desktop
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # exports are written to ~/Downloads (the app shows the path)
+  - --filesystem=xdg-download
+  # no --share=network: the embedded server only listens on the sandbox's loopback
+build-options:
+  append-path: /usr/lib/sdk/ldc/bin
+modules:
+  - name: d-mindmap
+    buildsystem: simple
+    build-commands:
+      - sh build/flatpak/build.sh /app
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - .dub
+          - .flatpak-build
+          - .flatpak-builder
+          - build/bin
+      - dub-sources.json

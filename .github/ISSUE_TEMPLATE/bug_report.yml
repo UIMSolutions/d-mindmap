@@ -1,0 +1,23 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht wie erwartet / Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen / Steps to reproduce
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Modus / Mode
+      options: [Desktop (Flatpak), Desktop (other), Browser / Server, Docker]
+  - type: input
+    id: version
+    attributes:
+      label: Version und Distribution / Version and distribution

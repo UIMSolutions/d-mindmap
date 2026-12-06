@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  binaries:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Build
+        run: |
+          dub build -b release -c server
+          dub build -b release -c desktop
+      - name: Tarball and .deb
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          sh build/scripts/install.sh /usr "$PWD/pkgroot"
+          tar -C pkgroot -czf "d-mindmap-$VERSION-linux-x86_64.tar.gz" usr
+          mkdir -p pkgroot/DEBIAN
+          cat > pkgroot/DEBIAN/control <<CONTROL
+          Package: d-mindmap
+          Version: $VERSION
+          Architecture: amd64
+          Maintainer: UIMSolutions
+          Depends: libssl3t64 | libssl3, zlib1g, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0
+          Section: office
+          Priority: optional
+          Homepage: https://github.com/UIMSolutions/d-mindmap
+          Description: Mind mapping app (vibe.d backend, SVG/Canvas editor)
+           Runs in the browser (d-mindmap) or as a desktop app (d-mindmap-desktop).
+          CONTROL
+          sed -i 's/^          //' pkgroot/DEBIAN/control
+          dpkg-deb --root-owner-group --build pkgroot "d-mindmap_${VERSION}_amd64.deb"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            d-mindmap-*.tar.gz
+            d-mindmap_*.deb
+
+  flatpak:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: d-mindmap.flatpak
+          manifest-path: build/flatpak/io.github.UIMSolutions.DMindmap.yml
+          cache-key: flatpak-${{ github.sha }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: d-mindmap.flatpak
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: build/docker/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/uimsolutions/d-mindmap:${{ github.ref_name }}
+            ghcr.io/uimsolutions/d-mindmap:latest

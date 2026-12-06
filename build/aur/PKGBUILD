@@ -1,0 +1,28 @@
+# Maintainer: UIMSolutions
+pkgname=d-mindmap
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Mind mapping app with a vibe.d backend and an SVG/Canvas editor (browser or desktop WebView)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/UIMSolutions/d-mindmap"
+license=('Apache-2.0')
+depends=('openssl' 'zlib' 'gtk3' 'webkit2gtk-4.1')
+makedepends=('ldc' 'dub' 'gcc' 'pkgconf')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # replace with the real checksum after tagging (updpkgsums)
+
+build() {
+  cd "$pkgname-$pkgver"
+  dub build -b release -c server --compiler=ldc2
+  dub build -b release -c desktop --compiler=ldc2
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  dub test --compiler=ldc2
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  sh build/scripts/install.sh /usr "$pkgdir"
+}

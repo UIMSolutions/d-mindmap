@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        compiler: [ldc-latest, dmd-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ${{ matrix.compiler }}
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Unit tests
+        run: dub test
+      - name: Build server
+        run: dub build -c server
+      - name: Build desktop
+        run: dub build -c desktop
+      - name: Validate desktop integration
+        run: |
+          sudo apt-get install -y desktop-file-utils appstream
+          desktop-file-validate build/linux/*.desktop
+          appstreamcli validate --no-net build/linux/*.metainfo.xml

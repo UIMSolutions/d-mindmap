@@ -1,0 +1,6 @@
+.dub
+.git
+.flatpak-build
+.flatpak-builder
+build/bin
+data/mindmaps
