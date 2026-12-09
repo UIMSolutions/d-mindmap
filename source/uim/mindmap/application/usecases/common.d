@@ -7,6 +7,6 @@ Mindmap loadOrThrow(IMindmapRepository repository, string mindmapId)
 {
     auto m = repository.findById(MindmapId(mindmapId));
     if (m is null)
-        throw new NotFoundException("Mindmap '" ~ mindmapId ~ "' nicht gefunden");
+        throw new NotFoundException("err.mindmapNotFound", [mindmapId]);
     return m;
 }

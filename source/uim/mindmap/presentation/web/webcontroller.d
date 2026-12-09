@@ -137,7 +137,7 @@ private @trusted:
                     try
                         validate(bytes);
                     catch (UTFException)
-                        throw new ValidationException("Die Datei ist keine UTF-8-Textdatei");
+                        throw new ValidationException("err.import.notUtf8");
                     r.content = bytes;
                     r.fileName = f.filename.name;
                 }
@@ -145,7 +145,7 @@ private @trusted:
             if (r.content.length == 0)
                 r.content = req.form.get("content", "");
             if (r.content.length == 0)
-                throw new ValidationException("Bitte eine Datei wählen oder Text einfügen");
+                throw new ValidationException("err.import.noInput");
 
             auto dto = _import.importAsNew(r);
             auto target = "/mindmaps/" ~ dto.id;

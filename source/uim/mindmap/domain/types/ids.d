@@ -36,6 +36,18 @@ struct NodeId
     mixin IdentifierBody!NodeId;
 }
 
+/// Identity of a project (groups mindmaps).
+struct ProjectId
+{
+    mixin IdentifierBody!ProjectId;
+}
+
+/// Identity of a person (can be assigned to mindmap elements).
+struct PersonId
+{
+    mixin IdentifierBody!PersonId;
+}
+
 unittest
 {
     auto a = MindmapId.generate();

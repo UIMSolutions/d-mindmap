@@ -63,7 +63,7 @@ private:
     static void checkSize(size_t importing, size_t existing)
     {
         if (importing + existing > maxNodesPerMindmap)
-            throw new InvalidOperationException("Import zu groß: maximal " ~ toStr(maxNodesPerMindmap) ~ " Knoten pro Mindmap");
+            throw new InvalidOperationException("err.import.tooLarge", [toStr(maxNodesPerMindmap)]);
     }
 
     static bool hasAnyPosition(OutlineNode n)

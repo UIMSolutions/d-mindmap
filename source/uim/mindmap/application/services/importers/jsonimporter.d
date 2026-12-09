@@ -13,13 +13,13 @@ OutlineNode parseJsonDocument(string content)
     try
         doc = parseJsonString(content);
     catch (JSONException e)
-        throw new ValidationException("JSON: " ~ e.msg);
+        throw new ValidationException("err.import.jsonSyntax", [e.msg]);
 
     if (doc.type == Json.Type.object && doc["nodes"].type == Json.Type.array)
         return parseFlat(doc);
     if (doc.type == Json.Type.object && (doc["text"].type == Json.Type.string || doc["title"].type == Json.Type.string))
         return parseNested(doc);
-    throw new ValidationException("JSON: unbekanntes Format (erwartet \"nodes\" oder \"text\"/\"children\")");
+    throw new ValidationException("err.import.jsonUnknown");
 }
 
 private string str(Json j, string key, string fallback = "")
@@ -39,7 +39,7 @@ private OutlineNode parseFlat(Json doc)
     {
         auto id = str(j, "id");
         if (id.length == 0 || id in byId)
-            throw new ValidationException("JSON: Knoten ohne oder mit doppelter id");
+            throw new ValidationException("err.import.jsonId");
         auto n = new OutlineNode(normalizeText(str(j, "text", "…")));
         if (n.text.length == 0)
             n.text = "…";
@@ -59,24 +59,24 @@ private OutlineNode parseFlat(Json doc)
         if (parent.length == 0)
         {
             if (root !is null)
-                throw new ValidationException("JSON: mehr als ein Wurzelknoten");
+                throw new ValidationException("err.import.jsonRoots");
             root = n;
         }
         else
             parentOf[id] = parent;
     }
     if (root is null)
-        throw new ValidationException("JSON: kein Wurzelknoten (parentId leer) gefunden");
+        throw new ValidationException("err.import.jsonNoRoot");
     foreach (id; order)
         if (auto p = id in parentOf)
         {
             auto parent = *p in byId;
             if (parent is null)
-                throw new ValidationException("JSON: unbekannter Elternknoten '" ~ *p ~ "'");
+                throw new ValidationException("err.import.jsonParent", [*p]);
             (*parent).children ~= byId[id];
         }
     if (root.size != order.length)
-        throw new ValidationException("JSON: Knoten bilden keinen zusammenhängenden Baum");
+        throw new ValidationException("err.import.jsonTree");
     if (doc["title"].type == Json.Type.string && doc["title"].get!string.length)
         root.text = normalizeText(doc["title"].get!string);
     return root;
@@ -85,7 +85,7 @@ private OutlineNode parseFlat(Json doc)
 private OutlineNode parseNested(Json j, size_t depth = 0)
 {
     if (depth > 200)
-        throw new ValidationException("JSON: zu tief verschachtelt");
+        throw new ValidationException("err.import.jsonDepth");
     auto n = new OutlineNode(normalizeText(str(j, "text", str(j, "title", "…"))));
     if (n.text.length == 0)
         n.text = "…";

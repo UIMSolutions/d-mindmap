@@ -23,7 +23,7 @@ string detectImportFormat(string format, string fileName, string content) @safe
         if (f == "md" || f == "text" || f == "txt") return "markdown";
         if (f == "mm") return "freemind";
         if (!importFormats.canFind(f))
-            throw new ValidationException("Unbekanntes Importformat '" ~ format ~ "'");
+            throw new ValidationException("err.import.unknownFormat", [format]);
         return f;
     }
     switch (fileName.extension.toLower)
@@ -48,14 +48,14 @@ OutlineNode parseImport(string format, string content)
     if (content.startsWith("﻿"))
         content = content[3 .. $];
     if (content.stripLeft.length == 0)
-        throw new ValidationException("Die Importdatei ist leer");
+        throw new ValidationException("err.import.empty");
     switch (format)
     {
     case "markdown": return parseMarkdown(content);
     case "opml": return parseOpml(content);
     case "freemind": return parseFreeMind(content);
     case "json": return parseJsonDocument(content);
-    default: throw new ValidationException("Unbekanntes Importformat '" ~ format ~ "'");
+    default: throw new ValidationException("err.import.unknownFormat", [format]);
     }
 }
 

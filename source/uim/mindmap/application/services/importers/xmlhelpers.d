@@ -15,7 +15,7 @@ XmlNode parseXml(string content, string formatName)
     try
         return parseDOM!simpleXML(content);
     catch (XMLParsingException e)
-        throw new ValidationException(formatName ~ ": ungültiges XML (Zeile " ~ toStr(e.pos.line) ~ ")");
+        throw new ValidationException("err.import.xml", [formatName, toStr(e.pos.line)]);
 }
 
 /// Case-insensitive attribute lookup with XML entity decoding.

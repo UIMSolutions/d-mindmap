@@ -171,5 +171,5 @@ private const(ubyte)[] decodePayload(string data)
     try
         return Base64.decode(data);
     catch (Base64Exception)
-        throw new ValidationException("Exportdaten sind kein gültiges Base64");
+        throw new ValidationException("err.export.base64");
 }

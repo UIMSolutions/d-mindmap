@@ -14,7 +14,7 @@ struct NodeColor
     static NodeColor parse(string hex) @safe
     {
         if (hex.length != 7 || hex[0] != '#' || !hex[1 .. $].all!isHexDigit)
-            throw new ValidationException("Ungültige Farbe '" ~ hex ~ "' (erwartet #rrggbb)");
+            throw new ValidationException("err.invalidColor", [hex]);
         NodeColor c;
         c._hex = "#" ~ hex[1 .. $].map!(ch => cast(immutable char) toLower(ch)).array;
         return c;

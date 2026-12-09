@@ -17,7 +17,7 @@ NodeShape parseNodeShape(string value) @safe
     try
         return value.to!NodeShape;
     catch (ConvException)
-        throw new ValidationException("Unbekannte Knotenform '" ~ value ~ "'");
+        throw new ValidationException("err.unknownShape", [value]);
 }
 
 unittest

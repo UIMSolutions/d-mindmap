@@ -38,7 +38,7 @@ final class MindmapCommandInteractor : IMindmapCommands
     void deleteMindmap(string mindmapId)
     {
         if (!_repository.remove(MindmapId(mindmapId)))
-            throw new NotFoundException("Mindmap '" ~ mindmapId ~ "' nicht gefunden");
+            throw new NotFoundException("err.mindmapNotFound", [mindmapId]);
         if (_events !is null)
             _events.publish(mindmapId, "deleted", "");
     }

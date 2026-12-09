@@ -12,10 +12,10 @@ OutlineNode parseFreeMind(string content)
     auto doc = parseXml(content, "FreeMind");
     auto maps = elements(doc, "map");
     if (maps.length == 0)
-        throw new ValidationException("FreeMind: Element <map> fehlt");
+        throw new ValidationException("err.import.mmMissing");
     auto roots = elements(maps[0], "node");
     if (roots.length == 0)
-        throw new ValidationException("FreeMind: kein Wurzelknoten gefunden");
+        throw new ValidationException("err.import.mmNoRoot");
 
     OutlineNode convert(ref XmlNode e)
     {

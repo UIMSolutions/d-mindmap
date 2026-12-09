@@ -15,5 +15,5 @@ LayoutKind parseLayoutKind(string value) @safe
     try
         return value.to!LayoutKind;
     catch (ConvException)
-        throw new ValidationException("Unbekanntes Layout '" ~ value ~ "'");
+        throw new ValidationException("err.unknownLayout", [value]);
 }

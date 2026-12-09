@@ -12,7 +12,7 @@ OutlineNode parseOpml(string content)
     auto doc = parseXml(content, "OPML");
     auto opml = elements(doc, "opml");
     if (opml.length == 0)
-        throw new ValidationException("OPML: Element <opml> fehlt");
+        throw new ValidationException("err.import.opmlMissing");
 
     string title;
     foreach (head; elements(opml[0], "head"))
@@ -23,7 +23,7 @@ OutlineNode parseOpml(string content)
     foreach (body_; elements(opml[0], "body"))
         outlines ~= elements(body_, "outline");
     if (outlines.length == 0)
-        throw new ValidationException("OPML: keine <outline>-Elemente gefunden");
+        throw new ValidationException("err.import.opmlEmpty");
 
     OutlineNode convert(ref XmlNode e)
     {

@@ -88,9 +88,9 @@ final class MindmapExportService : IMindmapExportService
     {
         auto ext = format in exportExtensions;
         if (ext is null)
-            throw new ValidationException("Unbekanntes Exportformat '" ~ format ~ "'");
+            throw new ValidationException("err.export.unknownFormat", [format]);
         if (_files is null)
-            throw new InvalidOperationException("Kein Exportverzeichnis konfiguriert");
+            throw new InvalidOperationException("err.export.noDir");
         auto title = titleOf(mindmapId);
 
         const(ubyte)[] data;
@@ -102,19 +102,19 @@ final class MindmapExportService : IMindmapExportService
         case "mm": data = cast(const(ubyte)[]) toFreeMind(mindmapId); break;
         case "png":
             if (!rendered.startsWith(cast(const(ubyte)[]) "\x89PNG\r\n\x1a\n"))
-                throw new ValidationException("PNG-Daten fehlen oder sind ungültig");
+                throw new ValidationException("err.export.png");
             data = rendered;
             break;
         case "svg":
             auto text = cast(const(char)[]) rendered;
             if (!(text.startsWith("<svg") || text.startsWith("<?xml")) || !text.canFind("</svg>"))
-                throw new ValidationException("SVG-Daten fehlen oder sind ungültig");
+                throw new ValidationException("err.export.svg");
             data = rendered;
             break;
         default: assert(0);
         }
         if (data.length > maxRenderedExportBytes)
-            throw new ValidationException("Export zu groß");
+            throw new ValidationException("err.export.tooLarge");
 
         auto fileName = exportFileBase(title, false) ~ *ext;
         auto path = _files.save(fileName, data);
