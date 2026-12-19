@@ -46,6 +46,7 @@ private OutlineNode parseFlat(Json doc)
         if (j["color"].type == Json.Type.string) n.color = j["color"].get!string;
         if (j["shape"].type == Json.Type.string) n.shape = j["shape"].get!string;
         if (j["collapsed"].type == Json.Type.bool_) n.collapsed = j["collapsed"].get!bool;
+        n.description = str(j, "description");
         auto x = j["x"], y = j["y"];
         if ((x.type == Json.Type.float_ || x.type == Json.Type.int_) && (y.type == Json.Type.float_ || y.type == Json.Type.int_))
         {
@@ -90,6 +91,7 @@ private OutlineNode parseNested(Json j, size_t depth = 0)
     if (n.text.length == 0)
         n.text = "…";
     if (j["color"].type == Json.Type.string) n.color = j["color"].get!string;
+    n.description = str(j, "description");
     if (j["children"].type == Json.Type.array)
         foreach (c; j["children"])
             if (c.type == Json.Type.object)

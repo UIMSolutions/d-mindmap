@@ -1,39 +1,57 @@
 extends layout
 
 block content
+	- import std.conv : to;
 	.page
-		header.navbar.navbar-expand-md.d-print-none
-			.container-xl
-				a.navbar-brand.d-flex.align-items-center.gap-2(href="/")
-					img(src="/img/d-mindmap.svg", width="28", height="28", alt="")
-					| D-Mindmap
-				.navbar-nav.flex-row.order-md-last
-					a.nav-link(href="/api/v1/metrics", target="_blank", title="Metriken")
-						i.ti.ti-activity
+		include navbar
 		.page-wrapper
 			.page-header.d-print-none
 				.container-xl
 					.row.g-2.align-items-center
 						.col
-							.page-pretitle Übersicht
-							h2.page-title Meine Mindmaps
+							.page-pretitle= t("index.pretitle")
+							h2.page-title= t("index.title")
 						.col-12.col-md-auto
-							form.d-flex.gap-2(method="post", action="/mindmaps")
-								input.form-control(type="text", name="title", placeholder="Titel der neuen Mindmap …", required=true, maxlength="200", autofocus=true)
+							form.d-flex.flex-wrap.gap-2(method="post", action="/mindmaps")
+								input.form-control.mm-w-title(type="text", name="title", placeholder=t("index.newTitle"), required=true, maxlength="200", autofocus=true, aria-label=t("index.newTitle"))
+								- if (projects.length)
+									select.form-select.mm-w-project(name="projectId", title=t("help.tip.mapProject"), aria-label=t("common.project"))
+										option(value="")= t("common.noProject")
+										- foreach (p; projects)
+											option(value=p.id, selected=(filter == p.id))= p.name
 								button.btn.btn-primary.text-nowrap(type="submit")
 									i.ti.ti-plus.me-1
-									| Erstellen
+									| #{t("common.create")}
 								button.btn.text-nowrap(type="button", data-bs-toggle="modal", data-bs-target="#import-modal")
 									i.ti.ti-file-import.me-1
-									| Importieren
+									| #{t("common.import")}
 			.page-body
 				.container-xl
+					.alert.alert-info.mm-help-hint(role="note", data-hint="index")
+						.d-flex.gap-2
+							i.ti.ti-bulb.mt-1
+							div
+								| #{t("index.hint")}
+								|
+								a.ms-1(href="/help")= t("common.moreHelp")
+						button.btn-close(type="button", data-dismiss-hint="index", aria-label=t("common.close"))
+					- if (projects.length)
+						.d-flex.flex-wrap.gap-2.mb-3.align-items-center
+							span.text-secondary.me-1
+								i.ti.ti-filter.me-1
+								| #{t("index.filter")}
+							a.btn.btn-sm(href="/", class=(filter == "" ? "btn-primary" : ""))= t("index.filterAll")
+							a.btn.btn-sm(href="/?project=-", class=(filter == "-" ? "btn-primary" : ""))= t("common.noProject")
+							- foreach (p; projects)
+								a.btn.btn-sm(href="/?project=#{p.id}", class=(filter == p.id ? "btn-primary" : ""))
+									i.ti.ti-folder.me-1
+									| #{p.name}
 					- if (maps.length == 0)
 						.empty
 							.empty-icon
 								i.ti.ti-bulb(style="font-size: 3rem")
-							p.empty-title Noch keine Mindmaps
-							p.empty-subtitle.text-secondary Lege oben deine erste Mindmap an – dann geht's direkt in den Editor.
+							p.empty-title= t("index.emptyTitle")
+							p.empty-subtitle.text-secondary= t("index.emptySubtitle")
 					.row.row-cards
 						- foreach (m; maps)
 							.col-sm-6.col-lg-4(id="map-#{m.id}")
@@ -42,31 +60,49 @@ block content
 									.card-body
 										h3.card-title.mb-1
 											a.text-reset(href="/mindmaps/#{m.id}")= m.title
+										- if (m.projectId.length)
+											a.badge.bg-azure-lt.mb-2(href="/projects/#{m.projectId}", title=t("common.project"))
+												i.ti.ti-folder.me-1
+												| #{m.projectName.length ? m.projectName : "?"}
 										.text-secondary.small
 											i.ti.ti-circles-relation.me-1
-											| #{m.nodeCount} Knoten
+											| #{t("index.nodes", m.nodeCount.to!string)}
 											span.mx-2 ·
 											i.ti.ti-clock.me-1
 											span.js-date(data-date="#{m.updatedAt}")= m.updatedAt[0 .. 10]
 									.card-footer.d-flex.gap-2
 										a.btn.btn-primary.btn-sm(href="/mindmaps/#{m.id}")
 											i.ti.ti-pencil.me-1
-											| Öffnen
+											| #{t("common.open")}
 										.dropdown
 											button.btn.btn-sm(data-bs-toggle="dropdown")
 												i.ti.ti-download.me-1
-												| Export
+												| #{t("common.export")}
 											.dropdown-menu
-												- foreach (fmt; [["png", "PNG-Bild", "ti-photo"], ["svg", "SVG-Grafik", "ti-vector"]])
+												- foreach (fmt; [["png", t("export.png"), "ti-photo"], ["svg", t("export.svg"), "ti-vector"]])
 													a.dropdown-item(href="/mindmaps/#{m.id}?export=#{fmt[0]}")
 														i.ti.me-2(class="#{fmt[2]}")
 														| #{fmt[1]}
 												.dropdown-divider
-												- foreach (fmt; [["md", "Markdown", "ti-markdown"], ["opml", "OPML", "ti-list-tree"], ["mm", "FreeMind", "ti-sitemap"], ["json", "JSON (verlustfrei)", "ti-braces"]])
+												- foreach (fmt; [["md", "Markdown", "ti-markdown"], ["opml", "OPML", "ti-list-tree"], ["mm", "FreeMind", "ti-sitemap"], ["json", t("export.json"), "ti-braces"]])
 													a.dropdown-item(href=(desktop ? "/mindmaps/" ~ m.id ~ "?export=" ~ fmt[0] : "/mindmaps/" ~ m.id ~ "/export." ~ fmt[0]))
 														i.ti.me-2(class="#{fmt[2]}")
 														| #{fmt[1]}
-										button.btn.btn-ghost-danger.btn-sm.ms-auto(hx-delete="/mindmaps/#{m.id}", hx-target="#map-#{m.id}", hx-swap="outerHTML", hx-confirm="Diese Mindmap wirklich löschen?", title="Löschen")
+										- if (projects.length)
+											.dropdown
+												button.btn.btn-sm.btn-icon(data-bs-toggle="dropdown", title=t("index.assignProject"), aria-label=t("index.assignProject"))
+													i.ti.ti-folder-share
+												form.dropdown-menu(method="post", action="/mindmaps/#{m.id}/project")
+													input(type="hidden", name="back", value=page.path)
+													h6.dropdown-header= t("index.assignProject")
+													button.dropdown-item(type="submit", name="projectId", value="", class=(m.projectId == "" ? "active" : ""))
+														i.ti.ti-folder-off.me-2
+														| #{t("common.noProject")}
+													- foreach (p; projects)
+														button.dropdown-item(type="submit", name="projectId", value=p.id, class=(m.projectId == p.id ? "active" : ""))
+															i.ti.ti-folder.me-2
+															| #{p.name}
+										button.btn.btn-ghost-danger.btn-sm.ms-auto(hx-delete="/mindmaps/#{m.id}", hx-target="#map-#{m.id}", hx-swap="outerHTML", hx-confirm=t("index.confirmDelete"), title=t("common.delete"), aria-label=t("common.delete"))
 											i.ti.ti-trash
 
 	#import-modal.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
@@ -75,38 +111,37 @@ block content
 				.modal-header
 					h5.modal-title
 						i.ti.ti-file-import.me-2
-						| Mindmap importieren
-					button.btn-close(type="button", data-bs-dismiss="modal", aria-label="Schließen")
+						| #{t("import.title")}
+					button.btn-close(type="button", data-bs-dismiss="modal", aria-label=t("common.close"))
 				.modal-body
 					.mb-3
-						label.form-label(for="import-file") Datei
+						label.form-label(for="import-file")= t("import.file")
 						input#import-file.form-control(type="file", name="file", accept=".md,.markdown,.txt,.opml,.xml,.mm,.json")
-						.form-hint Markdown/Text, OPML, FreeMind (.mm) oder JSON-Export dieser App.
+						.form-hint= t("import.fileHint")
 					.mb-3
-						label.form-label(for="import-content") … oder Text einfügen
-						textarea#import-content.form-control.font-monospace(name="content", rows="7", placeholder=("# Projekt\n## Ziele\n- Umsatz steigern\n  - Q1\n- Kosten senken"))
+						label.form-label(for="import-content")= t("import.paste")
+						textarea#import-content.form-control.font-monospace(name="content", rows="7", placeholder=t("import.pastePlaceholder"))
 					.row.g-2
-						.col-sm-5
-							label.form-label(for="import-format") Format
+						.col-sm-4
+							label.form-label(for="import-format")= t("import.format")
 							select#import-format.form-select(name="format")
-								option(value="auto", selected=true) Automatisch
+								option(value="auto", selected=true)= t("import.formatAuto")
 								option(value="markdown") Markdown / Text
 								option(value="opml") OPML
 								option(value="freemind") FreeMind (.mm)
 								option(value="json") JSON
-						.col-sm-7
-							label.form-label(for="import-title") Titel (optional)
-							input#import-title.form-control(type="text", name="title", maxlength="200", placeholder="aus dem Dokument")
+						.col-sm-4
+							label.form-label(for="import-title")= t("import.titleOptional")
+							input#import-title.form-control(type="text", name="title", maxlength="200", placeholder=t("import.titleFromDocument"))
+						.col-sm-4
+							label.form-label(for="import-project")= t("common.project")
+							select#import-project.form-select(name="projectId")
+								option(value="")= t("common.noProject")
+								- foreach (p; projects)
+									option(value=p.id, selected=(filter == p.id))= p.name
 					#import-error.mt-3
 				.modal-footer
-					button.btn.btn-link.link-secondary(type="button", data-bs-dismiss="modal") Abbrechen
+					button.btn.btn-link.link-secondary(type="button", data-bs-dismiss="modal")= t("common.cancel")
 					button.btn.btn-primary.ms-auto(type="submit")
 						i.ti.ti-upload.me-1
-						| Importieren
-
-block scripts
-	script.
-		document.querySelectorAll('.js-date').forEach(function (el) {
-			var d = new Date(el.dataset.date);
-			if (!isNaN(d)) el.textContent = d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-		});
+						| #{t("common.import")}

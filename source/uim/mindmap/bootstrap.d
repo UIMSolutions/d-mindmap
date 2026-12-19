@@ -41,43 +41,64 @@ int run(string[] args)
 /// Builds the object graph and starts the HTTP listener (in the calling thread).
 void startServer(AppConfig cfg)
 {
-    IMindmapRepository repository = createRepository(cfg.storage.kind, resolveDataDir(cfg));
+    auto repos = createRepositories(cfg.storage.kind, resolveDataDir(cfg));
     auto bus = new InProcessEventBus;
     auto metrics = new RequestMetrics;
 
-    IMindmapCommands commands = new MindmapCommandInteractor(repository, bus);
-    IMindmapQueries queries = new MindmapQueryInteractor(repository);
+    IMindmapCommands commands = new MindmapCommandInteractor(repos.mindmaps, repos.projects, repos.persons, bus);
+    IMindmapQueries queries = new MindmapQueryInteractor(repos.mindmaps, repos.projects);
+    IProjectUseCases projects = new ProjectInteractor(repos.projects, repos.mindmaps, bus);
+    IPersonUseCases persons = new PersonInteractor(repos.persons, repos.mindmaps, bus);
+    ISearchQueries search = new SearchInteractor(repos.mindmaps, repos.projects, repos.persons);
     auto exportDir = resolveExportDir(cfg);
-    IMindmapExportService exporter = new MindmapExportService(repository, new FileExportStore(exportDir));
-    IMindmapImportService importer = new MindmapImportService(repository, bus);
+    IMindmapExportService exporter = new MindmapExportService(repos.mindmaps, new FileExportStore(exportDir));
+    IMindmapImportService importer = new MindmapImportService(repos.mindmaps, repos.projects, bus);
     logInfo("Exportverzeichnis (Desktop-Modus): %s", exportDir);
 
     version (MindmapDesktop) enum desktopMode = true;
     else enum desktopMode = false;
 
     auto api = new MindmapApiController(commands, queries, importer, exporter);
+    auto orgApi = new OrganisationApiController(projects, persons, search);
     auto events = new EventsController(bus);
     auto health = new HealthController(metrics, bus, cfg.storage.kind);
-    auto web = new WebController(commands, queries, exporter, importer, desktopMode);
+    auto web = new WebController(commands, queries, exporter, importer, projects, search, desktopMode);
+    auto orgWeb = new OrganisationWebController(projects, persons, queries, search);
 
     startHttpServer(cfg, metrics, (URLRouter router) {
         health.register(router);
         events.register(router);
         api.register(router);
+        orgApi.register(router);
         web.register(router);
+        orgWeb.register(router);
     });
 }
 
-IMindmapRepository createRepository(string kind, string dataDir)
+/// All repositories of one storage backend.
+struct Repositories
 {
+    IMindmapRepository mindmaps;
+    IProjectRepository projects;
+    IPersonRepository persons;
+}
+
+/// File storage: maps in `dataDir`, projects and persons in its subfolders
+/// `projects/` and `persons/` (the map store only lists `*.json` files, so they do not collide).
+Repositories createRepositories(string kind, string dataDir)
+{
+    import std.path : buildPath;
+
     switch (kind)
     {
     case "memory":
         logInfo("Speicher: In-Memory (Daten gehen beim Beenden verloren)");
-        return new MemoryMindmapRepository;
+        return Repositories(new MemoryMindmapRepository, new MemoryProjectRepository, new MemoryPersonRepository);
     case "file":
         logInfo("Speicher: Dateisystem (%s)", dataDir);
-        return new FileMindmapRepository(dataDir);
+        return Repositories(new FileMindmapRepository(dataDir),
+            new FileProjectRepository(buildPath(dataDir, "projects")),
+            new FilePersonRepository(buildPath(dataDir, "persons")));
     default:
         throw new Exception("Unbekannter Speichertyp '" ~ kind ~ "' (erlaubt: file, memory)");
     }

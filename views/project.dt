@@ -1,0 +1,99 @@
+extends layout
+
+block content
+	- import std.conv : to;
+	.page
+		include navbar
+		.page-wrapper
+			.page-header.d-print-none
+				.container-xl
+					.row.g-2.align-items-center
+						.col
+							.page-pretitle
+								a(href="/projects")= t("nav.projects")
+							h2.page-title
+								i.ti.ti-folder.me-2
+								| #{project.name}
+						.col-auto.d-flex.gap-2
+							button.btn(type="button", data-bs-toggle="modal", data-bs-target="#project-edit")
+								i.ti.ti-pencil.me-1
+								| #{t("common.edit")}
+							form(method="post", action="/projects/#{project.id}/delete", data-confirm=t("projects.confirmDelete"))
+								button.btn.btn-ghost-danger(type="submit", title=t("common.delete"), aria-label=t("common.delete"))
+									i.ti.ti-trash
+			.page-body
+				.container-xl
+					- if (error.length)
+						.alert.alert-danger(role="alert")= error
+					.row.row-cards
+						.col-lg-4
+							.card.mb-3
+								.card-header
+									h3.card-title= t("common.description")
+								.card-body
+									- if (project.description.length)
+										.mm-prewrap= project.description
+									- else
+										span.text-secondary= t("projects.noDescription")
+							.card
+								.card-header
+									h3.card-title
+										i.ti.ti-search.me-2
+										| #{t("projects.search")}
+								.card-body
+									form(method="get", action="/projects/#{project.id}", role="search")
+										.input-group
+											input.form-control(type="search", name="q", value=result.query, placeholder=t("projects.searchPlaceholder"), aria-label=t("projects.search"))
+											button.btn(type="submit", aria-label=t("nav.search"))
+												i.ti.ti-search
+										.form-hint.mt-2= t("projects.searchHint")
+						.col-lg-8
+							- if (result.query.length)
+								.card.mb-3
+									.card-header
+										h3.card-title= t("search.resultsFor", result.query)
+										.card-actions
+											a.btn.btn-sm(href="/projects/#{project.id}")= t("common.reset")
+									.card-body
+										include searchresults
+							.card
+								.card-header
+									h3.card-title= t("projects.maps", maps.length.to!string)
+								.card-body
+									form.d-flex.gap-2.mb-3(method="post", action="/mindmaps")
+										input(type="hidden", name="projectId", value=project.id)
+										input.form-control(type="text", name="title", placeholder=t("index.newTitle"), required=true, maxlength="200", aria-label=t("index.newTitle"))
+										button.btn.btn-primary.text-nowrap(type="submit")
+											i.ti.ti-plus.me-1
+											| #{t("common.create")}
+									- if (maps.length == 0)
+										p.text-secondary.mb-0= t("projects.noMaps")
+									- else
+										.list-group.list-group-flush
+											- foreach (m; maps)
+												a.list-group-item.list-group-item-action.d-flex.align-items-center.gap-2(href="/mindmaps/#{m.id}")
+													i.ti.ti-circles-relation
+													span.flex-fill= m.title
+													span.text-secondary.small
+														| #{t("index.nodes", m.nodeCount.to!string)} ·
+														span.js-date.ms-1(data-date="#{m.updatedAt}")= m.updatedAt[0 .. 10]
+
+	#project-edit.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
+		.modal-dialog.modal-dialog-centered
+			form.modal-content(method="post", action="/projects/#{project.id}")
+				.modal-header
+					h5.modal-title= t("projects.edit")
+					button.btn-close(type="button", data-bs-dismiss="modal", aria-label=t("common.close"))
+				.modal-body
+					.mb-3
+						label.form-label.required(for="edit-name")= t("common.name")
+						input#edit-name.form-control(type="text", name="name", value=project.name, required=true, maxlength="200")
+					.mb-0
+						label.form-label(for="edit-description")= t("common.description")
+						textarea#edit-description.form-control(name="description", rows="6", maxlength="20000")= project.description
+						.form-hint= t("projects.descriptionHint")
+				.modal-footer
+					button.btn.btn-link.link-secondary(type="button", data-bs-dismiss="modal")= t("common.cancel")
+					button.btn.btn-primary.ms-auto(type="submit")
+						i.ti.ti-check.me-1
+						| #{t("common.save")}

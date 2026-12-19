@@ -157,6 +157,8 @@ final class MindmapExportService : IMindmapExportService
             auto indent = "  ".replicate(depth + 2);
             auto children = m.childrenOf(n.id);
             buf ~= indent ~ `<outline text="` ~ xmlEscape(n.text) ~ `"`;
+            if (n.description.length)
+                buf ~= ` _note="` ~ xmlEscape(n.description) ~ `"`;
             if (children.length == 0)
             {
                 buf ~= "/>\n";

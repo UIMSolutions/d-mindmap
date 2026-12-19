@@ -22,6 +22,18 @@ private mixin template IdentifierBody(T)
     {
         return value;
     }
+
+    // Explicit value semantics: identifiers are equal if their strings are equal
+    // (also inside arrays and as associative-array keys).
+    bool opEquals(const T other) const @safe pure nothrow @nogc
+    {
+        return value == other.value;
+    }
+
+    size_t toHash() const @safe nothrow
+    {
+        return hashOf(value);
+    }
 }
 
 /// Identity of a mindmap aggregate.
@@ -55,4 +67,11 @@ unittest
     assert(!a.isEmpty);
     assert(a != b);
     assert(NodeId.init.isEmpty);
+
+    // equality by content, not by string pointer
+    string p = "xp"[1 .. $];
+    const(NodeId)[] ids = [NodeId(p)];
+    assert(ids == [NodeId("p")]);
+    int[NodeId] aa = [NodeId("p"): 1];
+    assert(NodeId(p) in aa);
 }

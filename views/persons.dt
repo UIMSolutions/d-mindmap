@@ -1,0 +1,79 @@
+extends layout
+
+block content
+	- import std.conv : to;
+	.page
+		include navbar
+		.page-wrapper
+			.page-header.d-print-none
+				.container-xl
+					.row.g-2.align-items-center
+						.col
+							.page-pretitle= t("persons.pretitle")
+							h2.page-title= t("persons.title")
+						.col-auto
+							button.btn.btn-primary(type="button", data-bs-toggle="modal", data-bs-target="#person-new")
+								i.ti.ti-user-plus.me-1
+								| #{t("persons.new")}
+			.page-body
+				.container-xl
+					.alert.alert-info.mm-help-hint(role="note", data-hint="persons")
+						.d-flex.gap-2
+							i.ti.ti-bulb.mt-1
+							div
+								| #{t("persons.hint")}
+								|
+								a.ms-1(href="/help#persons")= t("common.moreHelp")
+						button.btn-close(type="button", data-dismiss-hint="persons", aria-label=t("common.close"))
+					- if (error.length)
+						.alert.alert-danger(role="alert")= error
+					- if (persons.length == 0)
+						.empty
+							.empty-icon
+								i.ti.ti-users(style="font-size: 3rem")
+							p.empty-title= t("persons.emptyTitle")
+							p.empty-subtitle.text-secondary= t("persons.emptySubtitle")
+					- else
+						.card
+							.table-responsive
+								table.table.table-vcenter.card-table
+									thead
+										tr
+											th= t("common.name")
+											th= t("persons.email")
+											th= t("persons.role")
+											th.text-end= t("persons.assignments")
+											th.w-1
+									tbody
+										- foreach (p; persons)
+											tr(id="person-#{p.id}")
+												td
+													.d-flex.align-items-center.gap-2
+														span.avatar.avatar-sm.mm-avatar(data-person-id=p.id)= p.initials
+														a.text-reset(href="/persons/#{p.id}")= p.name
+												td
+													- if (p.email.length)
+														a(href="mailto:#{p.email}")= p.email
+												td.text-secondary= p.role
+												td.text-end= p.assignmentCount.to!string
+												td.text-nowrap
+													a.btn.btn-sm.btn-icon(href="/persons/#{p.id}", title=t("common.edit"), aria-label=t("common.edit"))
+														i.ti.ti-pencil
+													button.btn.btn-sm.btn-icon.btn-ghost-danger(hx-delete="/persons/#{p.id}", hx-target="#person-#{p.id}", hx-swap="outerHTML", hx-confirm=t("persons.confirmDelete"), title=t("common.delete"), aria-label=t("common.delete"))
+														i.ti.ti-trash
+
+	#person-new.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
+		.modal-dialog.modal-dialog-centered
+			form.modal-content(method="post", action="/persons")
+				.modal-header
+					h5.modal-title
+						i.ti.ti-user-plus.me-2
+						| #{t("persons.new")}
+					button.btn-close(type="button", data-bs-dismiss="modal", aria-label=t("common.close"))
+				.modal-body
+					include personfields
+				.modal-footer
+					button.btn.btn-link.link-secondary(type="button", data-bs-dismiss="modal")= t("common.cancel")
+					button.btn.btn-primary.ms-auto(type="submit")
+						i.ti.ti-check.me-1
+						| #{t("common.create")}

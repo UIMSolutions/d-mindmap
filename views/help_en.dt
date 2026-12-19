@@ -1,0 +1,132 @@
+section#start
+	h3 Getting started
+	p
+		| D-Mindmap helps you organise ideas, tasks and relationships as mind maps. Every map has a
+		|  central root node (its title) and any number of <em>elements</em> (nodes) arranged as a tree below it.
+	ol
+		li Enter a title on the start page and click <b>Create</b> – the editor opens.
+		li Press <kbd>Tab</kbd> to add a child element, <kbd>Enter</kbd> to add a sibling, and start typing.
+		li Everything is saved automatically; the status is shown in the top right corner ("Saved").
+section#editor
+	h3 The editor
+	p
+		| Click selects an element, double-click (or <kbd>F2</kbd>) edits its text. Drag elements with the
+		|  mouse – the whole subtree moves along. Hold <kbd>Shift</kbd> while dragging and drop onto another
+		|  element to re-attach it there.
+	ul
+		li <b>Colour and shape</b> in the toolbar apply to the selected element ("Colour whole branch" includes the subtree).
+		li <b>Radial</b> and <b>Tree</b> arrange all elements automatically.
+		li The <b>minimap</b> in the bottom right shows the whole map; click to jump.
+		li A number badge on an element tells how many children are collapsed (<kbd>Space</kbd>).
+section#details
+	h3 Descriptions &amp; details panel
+	p
+		| Besides its short text, every element can have a detailed <b>description</b> (multi-line, up to
+		|  20,000 characters). Open the <b>details panel</b> with the "Details" button or the <kbd>I</kbd> key.
+		|  The description is saved when you leave the field (or immediately with <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
+	p
+		| Elements with a description show a small note icon; hovering an element shows its description as a
+		|  tooltip. Descriptions are kept in JSON and OPML export/import (OPML attribute <code>_note</code>).
+section#projects
+	h3 Projects
+	p
+		| Projects group related mind maps. Under <a href="/projects">Projects</a> you create projects with
+		|  name and description, edit or delete them.
+	ul
+		li A map belongs to at most one project. Assign it when creating it, via the folder menu on its card in the overview, or in the editor's details panel (section "Mind map").
+		li In the overview, the buttons above the cards filter by project or "No project".
+		li The project page lists all maps of the project and offers a <b>project-specific search</b>.
+		li Deleting a project keeps its maps – they are simply no longer assigned to a project.
+section#persons
+	h3 People
+	p
+		| Under <a href="/persons">People</a> you maintain the people that can be assigned to elements
+		|  (name, optional e-mail and role). In the editor's details panel you pick people for the selected
+		|  element; they appear as initials avatars below the element.
+	p
+		| A person's page lists all elements they are assigned to. Deleting a person removes their
+		|  assignments from all maps.
+section#links
+	h3 Linking mind maps
+	p
+		| An element can point to <b>another mind map</b> – e.g. "Backend" in a project overview pointing
+		|  to a detailed backend map. Choose the target under "Linked mind map" in the details panel.
+	ul
+		li Linked elements show an arrow icon; clicking it opens the target map.
+		li The section "Linked from" in the details panel shows which elements of other maps point to the current map – so you can navigate back.
+		li When a map is deleted, all links to it are removed automatically.
+section#search
+	h3 Search
+	p
+		| The <b>global search</b> (search field in the header or <a href="/search">Search</a>) looks through
+		|  all projects, map titles, element texts, descriptions and assigned people. The
+		|  <b>project-specific search</b> on a project page (or via the "Scope" selection) is limited to that
+		|  project's maps.
+	ul
+		li Search is case-insensitive.
+		li Several words must all occur (AND), e.g. <code>ada homepage</code> finds "Homepage" elements assigned to Ada.
+		li Clicking a hit opens the map and selects the element.
+section#exchange
+	h3 Import &amp; export
+	p
+		| Export to PNG, SVG, Markdown, OPML, FreeMind (<code>.mm</code>) and lossless JSON; import from
+		|  Markdown/text, OPML, FreeMind/Freeplane and JSON – as a new map (overview) or as a subtree below the
+		|  selected element (editor → "Import"). In desktop mode exports are written to the export directory
+		|  (default: <code>~/Downloads</code>).
+section#keys
+	h3 Keyboard shortcuts
+	table.table.table-sm
+		tbody
+			tr
+				td
+					kbd Tab
+				td Add child element
+			tr
+				td
+					kbd Enter
+				td Add sibling element
+			tr
+				td
+					kbd F2
+				td Edit text
+			tr
+				td
+					kbd Del
+				td Delete element with subtree
+			tr
+				td
+					kbd Space
+				td Collapse / expand
+			tr
+				td
+					kbd Arrow keys
+				td Navigate
+			tr
+				td
+					kbd +
+					|  
+					kbd -
+					|  
+					kbd 0
+				td Zoom / fit
+			tr
+				td
+					kbd I
+				td Show / hide details panel
+			tr
+				td
+					kbd F1
+					|  
+					kbd ?
+				td Help in the editor
+section#language
+	h3 Language
+	p
+		| The user interface is available in German and English. By default it follows the browser language;
+		|  switch it with the language icon in the header. The choice is stored in a cookie.
+section#data
+	h3 Data storage
+	p
+		| Maps are stored as JSON files in the data directory (default
+		|  <code>~/.local/share/d-mindmap/mindmaps/</code>), projects and people in the subfolders
+		|  <code>projects/</code> and <code>persons/</code>. Older map files are read without conversion.

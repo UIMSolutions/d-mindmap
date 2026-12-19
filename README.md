@@ -27,6 +27,11 @@ eigene Einstellungen optional in `~/.config/d-mindmap/config.json`.
 ## Funktionen
 
 - Mindmaps anlegen, umbenennen, löschen (Übersicht mit tabler-Cards, Löschen per htmx)
+- **Projekte** anlegen und verwalten, Mindmaps Projekten zuordnen, nach Projekt filtern
+- **Suche** übergreifend und projektspezifisch (Titel, Elemente, Beschreibungen, Personen)
+- **Personen** verwalten und Mindmap-Elementen zuordnen (Avatare am Element)
+- **Beschreibung** für jedes Element, **Verknüpfung** von Elementen mit anderen Mindmaps inkl. Rückverweisen
+- Oberfläche auf **Deutsch und Englisch**, Hilfeseite (`/help`), Editor-Hilfe (`F1`) und Hinweise
 - Editor: Knoten hinzufügen (Kind/Geschwister), inline bearbeiten, löschen, ein-/ausklappen
 - Drag & Drop ganzer Teilbäume, **Shift + Ziehen** auf einen Knoten hängt um (zyklensicher)
 - Farben (optional für den ganzen Ast), Formen (abgerundet, Rechteck, Pille, Ellipse)
@@ -55,6 +60,8 @@ eigene Einstellungen optional in `~/.config/d-mindmap/config.json`.
 | Pfeiltasten | Navigation |
 | `+` `-` `0` | Zoom / Einpassen |
 | Doppelklick auf Hintergrund | neuer Knoten an dieser Stelle |
+| `I` | Detail-Panel (Beschreibung, Personen, Verknüpfung, Projekt) |
+| `F1` / `?` | Hilfe |
 
 ## Start
 

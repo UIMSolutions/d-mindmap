@@ -7,6 +7,7 @@ import vibe.data.serialization : optional;
 struct CreateMindmapRequest
 {
     string title;
+    @optional string projectId;
 }
 
 struct RenameMindmapRequest
@@ -31,6 +32,12 @@ struct UpdateNodeRequest
     @optional Nullable!bool collapsed;
     @optional Nullable!double x;
     @optional Nullable!double y;
+    /// Multi-line description of the element ("" clears it).
+    @optional Nullable!string description;
+    /// Replaces the assigned persons.
+    @optional Nullable!(string[]) assigneeIds;
+    /// Id of the mindmap to link to ("" removes the link).
+    @optional Nullable!string linkedMindmapId;
 }
 
 struct NodeMoveDto
@@ -65,6 +72,8 @@ struct ImportRequest
     string content;
     /// Overrides the title taken from the document (new maps only).
     @optional string title;
+    /// Project of the new map (optional).
+    @optional string projectId;
 }
 
 /// Import into an existing map below `parentId`.
@@ -83,4 +92,31 @@ struct SaveExportRequest
     string format;
     /// Client-rendered content as base64 or data URL (png, svg only).
     @optional string data;
+}
+
+/// Assigns a map to a project; empty `projectId` removes the assignment.
+struct AssignProjectRequest
+{
+    @optional string projectId;
+}
+
+struct SaveProjectRequest
+{
+    string name;
+    @optional string description;
+}
+
+struct SavePersonRequest
+{
+    string name;
+    @optional string email;
+    @optional string role;
+}
+
+struct SearchRequest
+{
+    string query;
+    /// Restricts the search to one project (empty = everything).
+    @optional string projectId;
+    @optional size_t limit = 200;
 }

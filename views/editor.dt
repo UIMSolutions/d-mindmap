@@ -4,71 +4,77 @@ block content
 	.mm-app(data-map-id="#{mapId}", data-desktop=(desktop ? "true" : "false"))
 		header.navbar.mm-toolbar.d-print-none
 			.container-fluid.gap-2.flex-nowrap
-				a.btn.btn-ghost-secondary.btn-icon(href="/", title="Zur Übersicht")
+				a.btn.btn-ghost-secondary.btn-icon(href="/", title=t("editor.back"), aria-label=t("editor.back"))
 					i.ti.ti-arrow-left
-				input#mm-title.form-control.form-control-flush.mm-title(type="text", value="#{pageTitle}", maxlength="200", title="Titel")
+				input#mm-title.form-control.form-control-flush.mm-title(type="text", value="#{page.title}", maxlength="200", title=t("editor.titleTip"), aria-label=t("common.title"))
+				a#mm-project-badge.badge.bg-azure-lt.text-nowrap(href="#", hidden=true, title=t("common.project"))
 				.btn-list.flex-nowrap.ms-auto
 					.btn-group
-						button.btn.btn-icon(data-action="add-child", title="Kind hinzufügen (Tab)")
+						button.btn.btn-icon(data-action="add-child", title=t("editor.addChild"), aria-label=t("editor.addChild"))
 							i.ti.ti-subtask
-						button.btn.btn-icon(data-action="add-sibling", title="Geschwister hinzufügen (Enter)")
+						button.btn.btn-icon(data-action="add-sibling", title=t("editor.addSibling"), aria-label=t("editor.addSibling"))
 							i.ti.ti-row-insert-bottom
-						button.btn.btn-icon(data-action="edit", title="Text bearbeiten (F2 / Doppelklick)")
+						button.btn.btn-icon(data-action="edit", title=t("editor.editText"), aria-label=t("editor.editText"))
 							i.ti.ti-cursor-text
-						button.btn.btn-icon(data-action="toggle", title="Ein-/Ausklappen (Leertaste)")
+						button.btn.btn-icon(data-action="toggle", title=t("editor.toggle"), aria-label=t("editor.toggle"))
 							i.ti.ti-fold
-						button.btn.btn-icon.text-danger(data-action="delete", title="Löschen (Entf)")
+						button.btn.btn-icon.text-danger(data-action="delete", title=t("editor.delete"), aria-label=t("editor.delete"))
 							i.ti.ti-trash
 					.dropdown
-						button.btn(data-bs-toggle="dropdown", title="Farbe")
+						button.btn(data-bs-toggle="dropdown", title=t("editor.color"))
 							i.ti.ti-palette.me-1
 							span#mm-color-dot.mm-color-dot
 						.dropdown-menu.dropdown-menu-end.p-2
 							#mm-swatches.mm-swatches
 							label.form-check.mt-2.mb-0
 								input#mm-color-branch.form-check-input(type="checkbox", checked=true)
-								span.form-check-label Ganzen Ast färben
-					select#mm-shape.form-select.mm-shape-select(title="Form")
-						option(value="rounded") Abgerundet
-						option(value="rectangle") Rechteck
-						option(value="pill") Pille
-						option(value="ellipse") Ellipse
+								span.form-check-label= t("editor.colorBranch")
+					select#mm-shape.form-select.mm-shape-select(title=t("editor.shape"), aria-label=t("editor.shape"))
+						option(value="rounded")= t("shape.rounded")
+						option(value="rectangle")= t("shape.rectangle")
+						option(value="pill")= t("shape.pill")
+						option(value="ellipse")= t("shape.ellipse")
 					.btn-group
-						button.btn(data-action="layout-radial", title="Radial anordnen")
+						button.btn(data-action="layout-radial", title=t("editor.layoutRadialTip"))
 							i.ti.ti-chart-donut-3.me-1
-							| Radial
-						button.btn(data-action="layout-tree", title="Als Baum anordnen")
+							| #{t("editor.layoutRadial")}
+						button.btn(data-action="layout-tree", title=t("editor.layoutTreeTip"))
 							i.ti.ti-binary-tree-2.me-1
-							| Baum
+							| #{t("editor.layoutTree")}
 					.btn-group
-						button.btn.btn-icon(data-action="zoom-out", title="Verkleinern (-)")
+						button.btn.btn-icon(data-action="zoom-out", title=t("editor.zoomOut"), aria-label=t("editor.zoomOut"))
 							i.ti.ti-zoom-out
-						button.btn.btn-icon(data-action="zoom-fit", title="Einpassen (0)")
+						button.btn.btn-icon(data-action="zoom-fit", title=t("editor.zoomFit"), aria-label=t("editor.zoomFit"))
 							i.ti.ti-focus-centered
-						button.btn.btn-icon(data-action="zoom-in", title="Vergrößern (+)")
+						button.btn.btn-icon(data-action="zoom-in", title=t("editor.zoomIn"), aria-label=t("editor.zoomIn"))
 							i.ti.ti-zoom-in
 					.dropdown
 						button.btn.btn-primary(data-bs-toggle="dropdown")
 							i.ti.ti-download.me-1
-							| Export
+							| #{t("common.export")}
 						.dropdown-menu.dropdown-menu-end
 							a.dropdown-item(href="#", data-bs-toggle="modal", data-bs-target="#png-modal")
 								i.ti.ti-photo.me-2
-								| PNG-Bild …
+								| #{t("export.pngDots")}
 							a.dropdown-item(href="#", data-action="export", data-format="svg")
 								i.ti.ti-vector.me-2
-								| SVG-Grafik
+								| #{t("export.svg")}
 							.dropdown-divider
-							- foreach (fmt; [["md", "Markdown", "ti-markdown"], ["opml", "OPML", "ti-list-tree"], ["mm", "FreeMind", "ti-sitemap"], ["json", "JSON (verlustfrei)", "ti-braces"]])
+							- foreach (fmt; [["md", "Markdown", "ti-markdown"], ["opml", "OPML", "ti-list-tree"], ["mm", "FreeMind", "ti-sitemap"], ["json", t("export.json"), "ti-braces"]])
 								a.dropdown-item(href="/mindmaps/#{mapId}/export.#{fmt[0]}", data-action="export", data-format="#{fmt[0]}")
 									i.ti.me-2(class="#{fmt[2]}")
 									| #{fmt[1]}
-					button.btn(data-action="import", title="Datei als Teilbaum unter dem ausgewählten Knoten importieren")
+					button.btn(data-action="import", title=t("editor.importTip"))
 						i.ti.ti-file-import.me-1
-						| Import
+						| #{t("common.import")}
 					input#mm-import-file(type="file", accept=".md,.markdown,.txt,.opml,.xml,.mm,.json", hidden=true)
+					button#mm-panel-toggle.btn(data-action="panel", title=t("editor.detailsTip"), aria-pressed="false")
+						i.ti.ti-layout-sidebar-right.me-1
+						| #{t("editor.details")}
+					button.btn.btn-icon(data-action="help", title=t("editor.helpTip"), aria-label=t("nav.help"))
+						i.ti.ti-help
 		main.mm-stage
-			svg#mm-svg(xmlns="http://www.w3.org/2000/svg")
+			svg#mm-svg(xmlns="http://www.w3.org/2000/svg", tabindex="0", role="application", aria-label=t("editor.canvasLabel"))
 				defs
 					pattern#mm-grid(width="24", height="24", patternUnits="userSpaceOnUse")
 						circle(cx="1", cy="1", r="1", fill="var(--mm-grid)")
@@ -79,48 +85,132 @@ block content
 					g#mm-edges
 					g#mm-nodes
 			input#mm-editor.mm-inline-editor(type="text", maxlength="1000", hidden=true)
-			canvas#mm-minimap.mm-minimap(width="220", height="150", title="Übersicht – klicken zum Springen")
+			canvas#mm-minimap.mm-minimap(width="220", height="150", title=t("editor.minimap"))
 			.mm-hint.text-secondary
 				kbd Tab
-				|  Kind  
+				|  #{t("editor.hint.child")}  
 				kbd Enter
-				|  Geschwister  
+				|  #{t("editor.hint.sibling")}  
 				kbd F2
-				|  Bearbeiten  
-				kbd Entf
-				|  Löschen  
-				kbd Shift
-				| +Ziehen auf Knoten: Umhängen
+				|  #{t("editor.hint.edit")}  
+				kbd I
+				|  #{t("editor.hint.details")}  
+				kbd F1
+				|  #{t("nav.help")}
 			.mm-status
-				span#mm-status.badge.bg-green-lt Gespeichert
+				span#mm-status.badge.bg-green-lt= t("js.status.saved")
 			#mm-toast.mm-toast(hidden=true)
+
+			aside#mm-panel.mm-panel(hidden=true, aria-label=t("editor.details"))
+				.mm-panel-header
+					h3.mb-0
+						i.ti.ti-info-circle.me-1
+						| #{t("editor.details")}
+					button.btn-close(type="button", data-action="panel", aria-label=t("common.close"))
+				.mm-panel-body
+					section.mb-4
+						.mm-panel-section-title
+							| #{t("panel.element")}
+							i.ti.ti-help-circle.text-secondary.ms-1(title=t("panel.elementHelp"))
+						#mm-panel-none.text-secondary.small= t("panel.noSelection")
+						#mm-panel-node(hidden=true)
+							.fw-bold.mb-2#mm-panel-node-text
+							label.form-label(for="mm-description")= t("common.description")
+							textarea#mm-description.form-control(rows="6", maxlength="20000", placeholder=t("panel.descriptionPlaceholder"))
+							.form-hint.mb-3= t("panel.descriptionHint")
+
+							label.form-label
+								| #{t("panel.persons")}
+								i.ti.ti-help-circle.text-secondary.ms-1(title=t("panel.personsHelp"))
+							#mm-assignees.d-flex.flex-wrap.gap-1.mb-2
+							.input-group.input-group-sm.mb-1
+								select#mm-person-add.form-select(aria-label=t("panel.addPerson"))
+								button.btn(type="button", data-action="assign-person", title=t("panel.addPerson"), aria-label=t("panel.addPerson"))
+									i.ti.ti-user-plus
+							.form-hint.mb-3
+								a(href="/persons", target="_blank")= t("panel.managePersons")
+
+							label.form-label(for="mm-link")
+								| #{t("panel.link")}
+								i.ti.ti-help-circle.text-secondary.ms-1(title=t("panel.linkHelp"))
+							.input-group.input-group-sm
+								select#mm-link.form-select
+								a#mm-link-open.btn(href="#", title=t("panel.openLink"), aria-label=t("panel.openLink"))
+									i.ti.ti-external-link
+					section.mb-4
+						.mm-panel-section-title= t("panel.mindmap")
+						label.form-label(for="mm-project")
+							| #{t("common.project")}
+							i.ti.ti-help-circle.text-secondary.ms-1(title=t("help.tip.mapProject"))
+						select#mm-project.form-select.form-select-sm.mb-1
+						.form-hint.mb-3
+							a(href="/projects", target="_blank")= t("panel.manageProjects")
+					section
+						.mm-panel-section-title
+							| #{t("panel.backlinks")}
+							i.ti.ti-help-circle.text-secondary.ms-1(title=t("panel.backlinksHelp"))
+						#mm-backlinks.small
+
 		#png-modal.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
 			.modal-dialog.modal-sm.modal-dialog-centered
 				.modal-content
 					.modal-header
-						h5.modal-title PNG exportieren
-						button.btn-close(type="button", data-bs-dismiss="modal", aria-label="Schließen")
+						h5.modal-title= t("export.pngTitle")
+						button.btn-close(type="button", data-bs-dismiss="modal", aria-label=t("common.close"))
 					.modal-body
 						.mb-3
-							label.form-label Auflösung
+							label.form-label= t("export.resolution")
 							.form-selectgroup.w-100
 								- foreach (sc; ["1", "2", "3", "4"])
 									label.form-selectgroup-item.flex-fill
 										input.form-selectgroup-input(type="radio", name="png-scale", value=sc, checked=(sc == "2"))
 										span.form-selectgroup-label #{sc}×
 						.mb-3
-							label.form-label Hintergrund
+							label.form-label(for="png-background")= t("export.background")
 							select#png-background.form-select
-								option(value="#ffffff", selected=true) Weiß
-								option(value="#f6f8fb") Hellgrau (wie Editor)
-								option(value="transparent") Transparent
+								option(value="#ffffff", selected=true)= t("export.bgWhite")
+								option(value="#f6f8fb")= t("export.bgGray")
+								option(value="transparent")= t("export.bgTransparent")
 						label.form-check.mb-0
 							input#png-grid.form-check-input(type="checkbox")
-							span.form-check-label Punktraster mit exportieren
+							span.form-check-label= t("export.withGrid")
 					.modal-footer
 						button.btn.btn-primary.w-100(type="button", data-bs-dismiss="modal", data-action="export", data-format="png")
 							i.ti.ti-download.me-1
-							| PNG erstellen
+							| #{t("export.pngCreate")}
+
+		#help-modal.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
+			.modal-dialog.modal-lg.modal-dialog-centered.modal-dialog-scrollable
+				.modal-content
+					.modal-header
+						h5.modal-title
+							i.ti.ti-help.me-2
+							| #{t("editorHelp.title")}
+						button.btn-close(type="button", data-bs-dismiss="modal", aria-label=t("common.close"))
+					.modal-body
+						p= t("editorHelp.intro")
+						h4= t("editorHelp.keys")
+						table.table.table-sm
+							tbody
+								- foreach (row; [["Tab", "editorHelp.key.tab"], ["Enter", "editorHelp.key.enter"], ["F2", "editorHelp.key.f2"], ["Entf / Del", "editorHelp.key.del"], ["␣", "editorHelp.key.space"], ["← ↑ → ↓", "editorHelp.key.arrows"], ["+ − 0", "editorHelp.key.zoom"], ["I", "editorHelp.key.i"], ["F1 / ?", "editorHelp.key.f1"], ["Esc", "editorHelp.key.esc"]])
+									tr
+										td.text-nowrap
+											kbd= row[0]
+										td= t(row[1])
+						h4= t("editorHelp.mouse")
+						ul
+							li= t("editorHelp.mouse.drag")
+							li= t("editorHelp.mouse.shift")
+							li= t("editorHelp.mouse.dblclick")
+							li= t("editorHelp.mouse.wheel")
+							li= t("editorHelp.mouse.link")
+						h4= t("editorHelp.panel")
+						p= t("editorHelp.panelText")
+					.modal-footer
+						a.btn(href="/help", target="_blank")
+							i.ti.ti-book.me-1
+							| #{t("editorHelp.fullHelp")}
+						button.btn.btn-primary(type="button", data-bs-dismiss="modal")= t("common.close")
 
 block scripts
 	script(src="/js/mindmap-editor.js")

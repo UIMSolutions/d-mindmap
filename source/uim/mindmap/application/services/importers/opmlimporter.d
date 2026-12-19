@@ -30,6 +30,7 @@ OutlineNode parseOpml(string content)
         auto n = new OutlineNode(normalizeText(attr(e, "text", attr(e, "title", ""))));
         if (n.text.length == 0)
             n.text = "…";
+        n.description = attr(e, "_note", ""); // OPML convention for notes
         foreach (c; elements(e, "outline"))
             n.children ~= convert(c);
         return n;

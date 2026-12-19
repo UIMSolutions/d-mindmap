@@ -1,0 +1,49 @@
+extends layout
+
+block content
+	.page
+		include navbar
+		.page-wrapper
+			.page-header.d-print-none
+				.container-xl
+					.row.g-2.align-items-center
+						.col-auto
+							span.avatar.avatar-md.mm-avatar(data-person-id=person.id)= person.initials
+						.col
+							.page-pretitle
+								a(href="/persons")= t("nav.persons")
+							h2.page-title= person.name
+						.col-auto
+							form(method="post", action="/persons/#{person.id}/delete", data-confirm=t("persons.confirmDelete"))
+								button.btn.btn-ghost-danger(type="submit", title=t("common.delete"), aria-label=t("common.delete"))
+									i.ti.ti-trash
+			.page-body
+				.container-xl
+					- if (error.length)
+						.alert.alert-danger(role="alert")= error
+					.row.row-cards
+						.col-lg-5
+							form.card(method="post", action="/persons/#{person.id}")
+								.card-header
+									h3.card-title= t("persons.edit")
+								.card-body
+									include personfields
+								.card-footer.text-end
+									button.btn.btn-primary(type="submit")
+										i.ti.ti-check.me-1
+										| #{t("common.save")}
+						.col-lg-7
+							.card
+								.card-header
+									h3.card-title= t("persons.assignedElements")
+								- if (assignments.length == 0)
+									.card-body
+										p.text-secondary.mb-0= t("persons.noAssignments")
+								- else
+									.list-group.list-group-flush
+										- foreach (a; assignments)
+											a.list-group-item.list-group-item-action(href="/mindmaps/#{a.mindmapId}?node=#{a.nodeId}")
+												.text-secondary.small
+													i.ti.ti-circles-relation.me-1
+													| #{a.mindmapTitle}
+												div= a.nodeText

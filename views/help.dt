@@ -1,0 +1,24 @@
+extends layout
+
+block content
+	.page
+		include navbar
+		.page-wrapper
+			.page-header.d-print-none
+				.container-xl
+					.page-pretitle= t("help.pretitle")
+					h2.page-title= t("help.title")
+			.page-body
+				.container-xl
+					.row.g-4
+						.col-lg-3.d-none.d-lg-block
+							nav.mm-help-toc.list-group.list-group-transparent(aria-label=t("help.contents"))
+								- foreach (s; [["start", "help.toc.start"], ["editor", "help.toc.editor"], ["details", "help.toc.details"], ["projects", "help.toc.projects"], ["persons", "help.toc.persons"], ["links", "help.toc.links"], ["search", "help.toc.search"], ["exchange", "help.toc.exchange"], ["keys", "help.toc.keys"], ["language", "help.toc.language"], ["data", "help.toc.data"]])
+									a.list-group-item.list-group-item-action(href="##{s[0]}")= t(s[1])
+						.col-lg-9
+							.card
+								.card-body.mm-help
+									- if (t.code == "en")
+										include help_en
+									- else
+										include help_de

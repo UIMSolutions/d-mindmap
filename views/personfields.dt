@@ -1,0 +1,11 @@
+//- Form fields of a person. Expects `t` and `person` (PersonDto, empty for new persons).
+.mb-3
+	label.form-label.required(for="person-name-#{person.id}")= t("common.name")
+	input.form-control(id="person-name-#{person.id}", type="text", name="name", value=person.name, required=true, maxlength="200")
+.mb-3
+	label.form-label(for="person-email-#{person.id}")= t("persons.email")
+	input.form-control(id="person-email-#{person.id}", type="email", name="email", value=person.email, maxlength="254")
+	.form-hint= t("persons.emailHint")
+.mb-0
+	label.form-label(for="person-role-#{person.id}")= t("persons.role")
+	input.form-control(id="person-role-#{person.id}", type="text", name="role", value=person.role, maxlength="200", placeholder=t("persons.rolePlaceholder"))

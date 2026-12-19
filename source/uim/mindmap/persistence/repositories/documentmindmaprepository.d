@@ -1,8 +1,6 @@
-/// Repository storing each mindmap as a JSON document in an IDocumentStorage.
+/// Repositories storing each aggregate as a JSON document in an IDocumentStorage.
 module uim.mindmap.persistence.repositories.documentmindmaprepository;
 
-import std.algorithm : map, filter;
-import std.array : array;
 import vibe.core.log : logWarn;
 import vibe.data.json : deserializeJson, parseJsonString, serializeToPrettyJson;
 
@@ -11,7 +9,8 @@ import uim.mindmap.persistence.mappers;
 import uim.mindmap.persistence.records;
 import uim.mindmap.ports;
 
-class DocumentMindmapRepository : IMindmapRepository
+/// Shared implementation: `Aggregate` ⇄ `Record` (JSON) ⇄ storage key = id.
+private mixin template DocumentRepositoryBody(Aggregate, Record, Id)
 {
     private IDocumentStorage _storage;
 
@@ -20,7 +19,7 @@ class DocumentMindmapRepository : IMindmapRepository
         _storage = storage;
     }
 
-    Mindmap findById(MindmapId id)
+    Aggregate findById(Id id)
     {
         try
         {
@@ -34,25 +33,25 @@ class DocumentMindmapRepository : IMindmapRepository
             return null; // invalid key or unreadable document
     }
 
-    Mindmap[] findAll()
+    Aggregate[] findAll()
     {
-        Mindmap[] result;
+        Aggregate[] result;
         foreach (key; _storage.keys)
         {
             try
                 result ~= load(key);
             catch (Exception e)
-                logWarn("Mindmap-Dokument '%s' wird übersprungen: %s", key, e.msg);
+                logWarn("Dokument '%s' (%s) wird übersprungen: %s", key, Aggregate.stringof, e.msg);
         }
         return result;
     }
 
-    void save(Mindmap mindmap)
+    void save(Aggregate aggregate)
     {
-        _storage.write(mindmap.id.value, serializeToPrettyJson(toRecord(mindmap)));
+        _storage.write(aggregate.id.value, serializeToPrettyJson(toRecord(aggregate)));
     }
 
-    bool remove(MindmapId id)
+    bool remove(Id id)
     {
         try
             return _storage.remove(id.value);
@@ -60,9 +59,23 @@ class DocumentMindmapRepository : IMindmapRepository
             return false;
     }
 
-private:
-    Mindmap load(string key)
+    private Aggregate load(string key)
     {
-        return toDomain(deserializeJson!MindmapRecord(parseJsonString(_storage.read(key))));
+        return toDomain(deserializeJson!Record(parseJsonString(_storage.read(key))));
     }
+}
+
+class DocumentMindmapRepository : IMindmapRepository
+{
+    mixin DocumentRepositoryBody!(Mindmap, MindmapRecord, MindmapId);
+}
+
+class DocumentProjectRepository : IProjectRepository
+{
+    mixin DocumentRepositoryBody!(Project, ProjectRecord, ProjectId);
+}
+
+class DocumentPersonRepository : IPersonRepository
+{
+    mixin DocumentRepositoryBody!(Person, PersonRecord, PersonId);
 }

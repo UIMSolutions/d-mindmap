@@ -1,6 +1,8 @@
 /*
  * Mindmap editor – SVG rendering, HTML5 Canvas for text measuring, minimap and PNG export.
  * Talks to the vibe.d REST API (/api/v1/mindmaps/:id) and listens for live changes via SSE.
+ * Details panel: description, assigned persons, link to another map, project, backlinks.
+ * Texts come from the server-side i18n catalog (window.MM.t, see app.js).
  */
 (() => {
   'use strict';
@@ -27,6 +29,22 @@
   const branchCheckbox = document.getElementById('mm-color-branch');
   const importInput = document.getElementById('mm-import-file');
   const toastEl = document.getElementById('mm-toast');
+  const panel = document.getElementById('mm-panel');
+  const panelToggle = document.getElementById('mm-panel-toggle');
+  const panelNone = document.getElementById('mm-panel-none');
+  const panelNode = document.getElementById('mm-panel-node');
+  const panelNodeText = document.getElementById('mm-panel-node-text');
+  const descEl = document.getElementById('mm-description');
+  const assigneesEl = document.getElementById('mm-assignees');
+  const personAddEl = document.getElementById('mm-person-add');
+  const linkEl = document.getElementById('mm-link');
+  const linkOpenEl = document.getElementById('mm-link-open');
+  const projectEl = document.getElementById('mm-project');
+  const projectBadge = document.getElementById('mm-project-badge');
+  const backlinksEl = document.getElementById('mm-backlinks');
+
+  const t = window.MM ? window.MM.t : (k) => k;
+  const personColor = window.MM ? window.MM.personColor : () => '#206bc4';
 
   const PALETTE = ['#206bc4', '#4263eb', '#ae3ec9', '#d6336c', '#d63939', '#f76707',
     '#f59f00', '#74b816', '#2fb344', '#0ca678', '#17a2b8', '#1d273b'];
@@ -48,6 +66,9 @@
   let editing = null;   // node id being edited
   let renderQueued = false;
   const sizeCache = new Map();
+  // reference data for the details panel (loaded from the API)
+  const refs = { persons: new Map(), maps: [], projects: [] };
+  let descNodeId = null; // node whose description is shown in the panel
 
   // ------------------------------------------------------------------ api ---
   async function api(method, path = '', body) {
@@ -93,9 +114,9 @@
 
   function setStatus(state, msg) {
     const states = {
-      saved: ['bg-green-lt', 'Gespeichert'],
-      saving: ['bg-yellow-lt', 'Speichert …'],
-      error: ['bg-red-lt', 'Fehler: ' + (msg || '')],
+      saved: ['bg-green-lt', t('status.saved')],
+      saving: ['bg-yellow-lt', t('status.saving')],
+      error: ['bg-red-lt', t('status.error', msg || '')],
     };
     const [cls, text] = states[state];
     statusEl.className = 'badge ' + cls;
@@ -116,6 +137,7 @@
     if (document.activeElement !== titleInput) titleInput.value = data.title;
     document.title = data.title + ' · D-Mindmap';
     updateToolbar();
+    renderPanel();
     scheduleRender();
   }
 
@@ -290,6 +312,12 @@
       span.textContent = line;
     });
 
+    if (n.description) {
+      const title = el('title', {}, g);
+      title.textContent = n.description.length > 500 ? n.description.slice(0, 500) + ' …' : n.description;
+    }
+    renderIndicators(g, n, w, h);
+
     const childCount = kids(n.id).length;
     if (childCount > 0 && n.collapsed) {
       const hidden = subtree(n.id).length - 1;
@@ -301,6 +329,61 @@
         'font-weight': 700, 'font-family': FONT_FAMILY, fill: n.color,
       }, badge);
       bt.textContent = hidden > 99 ? '99+' : String(hidden);
+    }
+  }
+
+  /** Small markers drawn with plain SVG (no icon font, so they survive PNG/SVG export). */
+  function renderIndicators(g, n, w, h) {
+    const halfW = (n.shape === 'ellipse' ? w * 0.5 : w / 2) - 4;
+    const top = -h / 2 + (n.shape === 'ellipse' ? -2 : 0);
+    if (n.description) {
+      const m = el('g', { class: 'mm-marker', transform: `translate(${halfW} ${top})` }, g);
+      el('circle', { r: 9, fill: '#ffffff', stroke: n.color, 'stroke-width': 1.5 }, m);
+      el('path', { d: 'M -4 -3 H 4 M -4 0 H 4 M -4 3 H 1', stroke: n.color, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, m);
+    }
+    if (n.linkedMindmapId) {
+      const target = refs.maps.find((x) => x.id === n.linkedMindmapId);
+      const m = el('g', {
+        class: 'mm-marker mm-link-marker', transform: `translate(${-halfW} ${top})`,
+        'data-open-link': n.linkedMindmapId,
+      }, g);
+      el('circle', { r: 10, fill: n.color, stroke: '#ffffff', 'stroke-width': 1.5 }, m);
+      el('path', { d: 'M -3.5 3.5 L 3.5 -3.5 M -1 -3.5 H 3.5 V 1', fill: 'none', stroke: '#ffffff', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m);
+      const tt = el('title', {}, m);
+      tt.textContent = t('openLinked', target ? target.title : t('linkMissing'));
+    }
+    const ids = n.assigneeIds || [];
+    if (ids.length) {
+      const shown = ids.slice(0, ids.length > 4 ? 3 : 4);
+      const r = 10, step = 17;
+      const total = shown.length + (ids.length > shown.length ? 1 : 0);
+      let x = -((total - 1) * step) / 2;
+      const row = el('g', { class: 'mm-avatars', transform: `translate(0 ${h / 2 + (n.shape === 'ellipse' ? h * 0.1 : 0)})` }, g);
+      const names = [];
+      for (const id of shown) {
+        const p = refs.persons.get(id);
+        names.push(p ? p.name : '?');
+        const a = el('g', { transform: `translate(${x} 0)` }, row);
+        el('circle', { r, fill: personColor(id), stroke: '#ffffff', 'stroke-width': 1.5 }, a);
+        const tx = el('text', {
+          'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 8.5,
+          'font-weight': 700, 'font-family': FONT_FAMILY, fill: '#ffffff',
+        }, a);
+        tx.textContent = p ? p.initials : '?';
+        x += step;
+      }
+      if (ids.length > shown.length) {
+        const a = el('g', { transform: `translate(${x} 0)` }, row);
+        el('circle', { r, fill: '#ffffff', stroke: '#9aa0ac', 'stroke-width': 1.5 }, a);
+        const tx = el('text', {
+          'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 8.5,
+          'font-weight': 700, 'font-family': FONT_FAMILY, fill: '#49566c',
+        }, a);
+        tx.textContent = '+' + (ids.length - shown.length);
+        for (const id of ids.slice(shown.length)) { const p = refs.persons.get(id); names.push(p ? p.name : '?'); }
+      }
+      const tt = el('title', {}, row);
+      tt.textContent = names.join(', ');
     }
   }
 
@@ -428,6 +511,8 @@
     if (editing) commitEdit();
     const toggle = e.target.closest && e.target.closest('[data-toggle]');
     if (toggle) { toggleCollapse(toggle.dataset.toggle); return; }
+    const link = e.target.closest && e.target.closest('[data-open-link]');
+    if (link) { openMap(link.dataset.openLink); return; }
 
     const p = svgPoint(e);
     const n = nodeAt(e.target);
@@ -501,6 +586,7 @@
   function select(id) {
     selectedId = id;
     updateToolbar();
+    renderPanel();
     scheduleRender();
   }
 
@@ -529,7 +615,7 @@
     if (!parent) return;
     const before = new Set(byId.keys());
     const p = pos || childPosition(parent);
-    const data = await mutate('POST', '/nodes', { parentId: parent.id, text: 'Neue Idee', x: p.x, y: p.y });
+    const data = await mutate('POST', '/nodes', { parentId: parent.id, text: t('newIdea'), x: p.x, y: p.y });
     if (!data) return;
     const created = data.nodes.find((n) => !before.has(n.id));
     if (created) {
@@ -551,7 +637,7 @@
     const n = selectedId && byId.get(selectedId);
     if (!n || isRoot(n)) return;
     const count = subtree(n.id).length;
-    if (count > 1 && !confirm(`„${n.text}“ mit ${count - 1} Unterknoten löschen?`)) return;
+    if (count > 1 && !confirm(t('confirmDeleteSubtree', n.text, count - 1))) return;
     const parentId = n.parentId;
     await mutate('DELETE', `/nodes/${n.id}`);
     select(parentId);
@@ -673,6 +759,10 @@
       Backspace: deleteSelected,
       ' ': () => toggleCollapse(),
       Escape: () => select(null),
+      i: () => togglePanel(),
+      I: () => togglePanel(),
+      F1: showHelp,
+      '?': showHelp,
       '+': () => zoomAt(r.width / 2, r.height / 2, 1.2),
       '=': () => zoomAt(r.width / 2, r.height / 2, 1.2),
       '-': () => zoomAt(r.width / 2, r.height / 2, 1 / 1.2),
@@ -738,6 +828,9 @@
     'zoom-fit': zoomToFit,
     export: (b) => exportAs(b.dataset.format),
     import: () => importInput.click(),
+    panel: () => togglePanel(),
+    help: showHelp,
+    'assign-person': assignSelectedPerson,
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-action]');
@@ -804,9 +897,9 @@
         const ctx = canvas.getContext('2d');
         ctx.scale(s, s);
         ctx.drawImage(img, 0, 0, w, h);
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Canvas leer'))), 'image/png');
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t('canvasEmpty')))), 'image/png');
       };
-      img.onerror = () => reject(new Error('SVG konnte nicht gerastert werden'));
+      img.onerror = () => reject(new Error(t('svgRasterFailed')));
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
     });
   }
@@ -837,7 +930,7 @@
     const body = { format };
     if (blob) body.data = await blobToDataUrl(blob);
     const saved = await api('POST', '/exports', body);
-    toast(`<i class="ti ti-circle-check me-1"></i> Gespeichert: <code>${escapeHtml(saved.path)}</code>`);
+    toast(`<i class="ti ti-circle-check me-1"></i> ${escapeHtml(t('savedTo'))} <code>${escapeHtml(saved.path)}</code>`);
   }
 
   function pngOptions() {
@@ -859,12 +952,12 @@
       let blob;
       if (format === 'png') blob = await renderPng(options || pngOptions());
       else if (format === 'svg') blob = new Blob([buildExportSvg().markup], { type: 'image/svg+xml' });
-      else throw new Error('Unbekanntes Format ' + format);
+      else throw new Error(t('unknownFormat', format));
       if (desktopMode) await saveOnServer(format, blob);
       else download(blob, '.' + format);
     } catch (e) {
       setStatus('error', e.message);
-      toast('Export fehlgeschlagen: ' + escapeHtml(e.message), 'danger');
+      toast(escapeHtml(t('exportFailed', e.message)), 'danger');
     }
   }
 
@@ -882,11 +975,242 @@
       const created = data.nodes.filter((n) => !before.has(n.id));
       if (created.length) select(created[0].id);
       zoomToFit();
-      toast(`<i class="ti ti-file-import me-1"></i> ${created.length} Knoten aus <b>${escapeHtml(file.name)}</b> unter „${escapeHtml(parent.text)}“ importiert`);
+      toast(`<i class="ti ti-file-import me-1"></i> ` +
+        t('importDone', created.length, escapeHtml(file.name), escapeHtml(parent.text)));
     } catch (e) {
-      toast('Import fehlgeschlagen: ' + escapeHtml(e.message), 'danger', 9000);
+      toast(escapeHtml(t('importFailed', e.message)), 'danger', 9000);
     }
   });
+
+  // --------------------------------------------------------- details panel ---
+  const PANEL_KEY = 'mm-panel-open';
+
+  function openMap(id, nodeId) {
+    if (!id) return;
+    window.location.href = `/mindmaps/${encodeURIComponent(id)}` + (nodeId ? `?node=${encodeURIComponent(nodeId)}` : '');
+  }
+
+  function togglePanel(force) {
+    const open = force !== undefined ? force : panel.hidden;
+    panel.hidden = !open;
+    app.classList.toggle('has-panel', open);
+    panelToggle.classList.toggle('active', open);
+    panelToggle.setAttribute('aria-pressed', String(open));
+    try { localStorage.setItem(PANEL_KEY, open ? '1' : ''); } catch (_) { /* ignore */ }
+    if (open) { loadRefs(); loadBacklinks(); }
+    renderPanel();
+    scheduleRender();
+  }
+
+  function showHelp() {
+    const m = document.getElementById('help-modal');
+    if (m && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(m).show();
+  }
+
+  /** Loads persons, maps and projects for selects, avatars and link markers. */
+  async function loadRefs() {
+    try {
+      const [persons, maps, projects] = await Promise.all(
+        ['/api/v1/persons', '/api/v1/mindmaps', '/api/v1/projects'].map((u) => fetch(u).then((r) => (r.ok ? r.json() : []))));
+      refs.persons = new Map(persons.map((p) => [p.id, p]));
+      refs.maps = maps;
+      refs.projects = projects;
+      renderPanel();
+      scheduleRender();
+    } catch (_) { /* panel stays usable with what we have */ }
+  }
+
+  async function loadBacklinks() {
+    try {
+      const res = await fetch(API + '/backlinks');
+      const list = res.ok ? await res.json() : [];
+      backlinksEl.replaceChildren();
+      if (!list.length) {
+        const p = document.createElement('div');
+        p.className = 'text-secondary';
+        p.textContent = t('noBacklinks');
+        backlinksEl.appendChild(p);
+        return;
+      }
+      const ul = document.createElement('div');
+      ul.className = 'list-group list-group-flush';
+      for (const b of list) {
+        const a = document.createElement('a');
+        a.className = 'list-group-item list-group-item-action px-0 py-1';
+        a.href = `/mindmaps/${encodeURIComponent(b.mindmapId)}?node=${encodeURIComponent(b.nodeId)}`;
+        const small = document.createElement('div');
+        small.className = 'text-secondary small';
+        small.textContent = b.mindmapTitle;
+        const txt = document.createElement('div');
+        txt.textContent = b.nodeText;
+        a.append(small, txt);
+        ul.appendChild(a);
+      }
+      backlinksEl.appendChild(ul);
+    } catch (_) { /* ignore */ }
+  }
+
+  function option(value, text, selected) {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    if (selected) o.selected = true;
+    return o;
+  }
+
+  function renderProjectBadge() {
+    const p = map && map.projectId ? refs.projects.find((x) => x.id === map.projectId) : null;
+    projectBadge.hidden = !p;
+    if (p) {
+      projectBadge.href = `/projects/${encodeURIComponent(p.id)}`;
+      projectBadge.replaceChildren();
+      const i = document.createElement('i');
+      i.className = 'ti ti-folder me-1';
+      projectBadge.append(i, document.createTextNode(p.name));
+    }
+  }
+
+  function renderPanel() {
+    if (!map) return;
+    renderProjectBadge();
+    if (panel.hidden) return;
+
+    // map section: project
+    if (document.activeElement !== projectEl) {
+      projectEl.replaceChildren(option('', t('noProject'), !map.projectId));
+      for (const p of refs.projects) projectEl.appendChild(option(p.id, p.name, p.id === map.projectId));
+    }
+
+    const n = selectedId && byId.get(selectedId);
+    panelNone.hidden = !!n;
+    panelNode.hidden = !n;
+    if (!n) { commitDescription(); descNodeId = null; return; }
+
+    panelNodeText.textContent = n.text;
+
+    // description (never overwrite what the user is typing)
+    if (descNodeId !== n.id) {
+      commitDescription();
+      descNodeId = n.id;
+      descEl.value = n.description || '';
+    } else if (document.activeElement !== descEl) {
+      descEl.value = n.description || '';
+    }
+
+    // assigned persons
+    assigneesEl.replaceChildren();
+    const ids = n.assigneeIds || [];
+    if (!ids.length) {
+      const s = document.createElement('span');
+      s.className = 'text-secondary small';
+      s.textContent = t('noAssignees');
+      assigneesEl.appendChild(s);
+    }
+    for (const id of ids) {
+      const p = refs.persons.get(id);
+      const chip = document.createElement('span');
+      chip.className = 'badge bg-light text-dark d-inline-flex align-items-center gap-1 mm-chip';
+      const av = document.createElement('span');
+      av.className = 'avatar avatar-xs';
+      av.style.background = personColor(id);
+      av.style.color = '#fff';
+      av.textContent = p ? p.initials : '?';
+      const name = document.createElement('a');
+      name.href = `/persons/${encodeURIComponent(id)}`;
+      name.className = 'text-reset';
+      name.textContent = p ? p.name : '?';
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'btn-close btn-close-sm ms-1';
+      x.title = t('removePerson', p ? p.name : '?');
+      x.setAttribute('aria-label', x.title);
+      x.addEventListener('click', () => setAssignees(n.id, ids.filter((a) => a !== id)));
+      chip.append(av, name, x);
+      assigneesEl.appendChild(chip);
+    }
+    const free = [...refs.persons.values()].filter((p) => !ids.includes(p.id));
+    personAddEl.replaceChildren(option('', refs.persons.size ? (free.length ? t('choosePerson') : t('allAssigned')) : t('noPersons'), true));
+    for (const p of free) personAddEl.appendChild(option(p.id, p.role ? `${p.name} (${p.role})` : p.name));
+    personAddEl.disabled = !free.length;
+
+    // link to another map, grouped by project
+    if (document.activeElement !== linkEl) {
+      linkEl.replaceChildren(option('', t('noLink'), !n.linkedMindmapId));
+      const others = refs.maps.filter((m) => m.id !== map.id);
+      const groups = new Map();
+      for (const m of others) {
+        const key = m.projectName || t('noProject');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(m);
+      }
+      for (const [label, list] of [...groups].sort((a, b) => a[0].localeCompare(b[0]))) {
+        const og = document.createElement('optgroup');
+        og.label = label;
+        for (const m of list.sort((a, b) => a.title.localeCompare(b.title))) og.appendChild(option(m.id, m.title, m.id === n.linkedMindmapId));
+        linkEl.appendChild(og);
+      }
+      if (n.linkedMindmapId && !others.some((m) => m.id === n.linkedMindmapId)) {
+        linkEl.appendChild(option(n.linkedMindmapId, t('linkMissing'), true));
+      }
+    }
+    linkOpenEl.classList.toggle('disabled', !n.linkedMindmapId);
+    linkOpenEl.href = n.linkedMindmapId ? `/mindmaps/${encodeURIComponent(n.linkedMindmapId)}` : '#';
+  }
+
+  function commitDescription() {
+    if (!descNodeId) return;
+    const n = byId.get(descNodeId);
+    const value = descEl.value.trim();
+    if (!n || value === (n.description || '')) return;
+    n.description = value; // optimistic
+    scheduleRender();
+    mutate('PATCH', `/nodes/${n.id}`, { description: value });
+  }
+
+  function setAssignees(nodeId, ids) {
+    const n = byId.get(nodeId);
+    if (!n) return;
+    n.assigneeIds = ids; // optimistic
+    renderPanel();
+    scheduleRender();
+    mutate('PATCH', `/nodes/${nodeId}`, { assigneeIds: ids });
+  }
+
+  function assignSelectedPerson() {
+    const n = selectedId && byId.get(selectedId);
+    const id = personAddEl.value;
+    if (!n || !id) return;
+    setAssignees(n.id, [...(n.assigneeIds || []), id]);
+  }
+
+  descEl.addEventListener('blur', commitDescription);
+  descEl.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); commitDescription(); }
+    if (e.key === 'Escape') {
+      const n = descNodeId && byId.get(descNodeId);
+      descEl.value = n ? n.description || '' : '';
+      descEl.blur();
+    }
+  });
+  personAddEl.addEventListener('change', assignSelectedPerson);
+  linkEl.addEventListener('change', () => {
+    const n = selectedId && byId.get(selectedId);
+    if (!n) return;
+    n.linkedMindmapId = linkEl.value; // optimistic
+    renderPanel();
+    scheduleRender();
+    mutate('PATCH', `/nodes/${n.id}`, { linkedMindmapId: linkEl.value });
+  });
+  projectEl.addEventListener('change', async () => {
+    const data = await mutate('PUT', '/project', { projectId: projectEl.value });
+    if (data) toast(`<i class="ti ti-folder me-1"></i> ${escapeHtml(t('projectChanged'))}`, 'success', 2500);
+  });
+  linkOpenEl.addEventListener('click', (e) => {
+    if (linkOpenEl.classList.contains('disabled')) e.preventDefault();
+  });
+  // persons / maps may have been edited in another tab
+  window.addEventListener('focus', loadRefs);
 
   // ------------------------------------------------------------- live sync ---
   function connectEvents() {
@@ -896,6 +1220,7 @@
       let ev;
       try { ev = JSON.parse(e.data); } catch (_) { return; }
       if (ev.kind === 'deleted') { window.location.href = '/'; return; }
+      if (document.activeElement === descEl) return; // reload after the description is committed
       if (map && ev.version !== map.updatedAt && !drag && !editing && pending === 0) {
         sizeCache.clear();
         reload().catch(() => {});
@@ -906,16 +1231,32 @@
   // ----------------------------------------------------------------- init ---
   window.addEventListener('resize', scheduleRender);
 
+  let panelWanted = false;
+  try { panelWanted = localStorage.getItem(PANEL_KEY) === '1'; } catch (_) { /* ignore */ }
+
   reload()
     .then(() => {
-      select(root().id);
-      requestAnimationFrame(zoomToFit);
+      const params = new URLSearchParams(window.location.search);
+      // `?node=<id>` (search results, backlinks, person pages): select and centre that element
+      const wanted = params.get('node');
+      const target = wanted && byId.get(wanted);
+      if (target) {
+        let p = target; // expand collapsed ancestors so the element is visible
+        while (p.parentId) { p = byId.get(p.parentId); if (p.collapsed) { p.collapsed = false; mutate('PATCH', `/nodes/${p.id}`, { collapsed: false }); } }
+      }
+      select(target ? target.id : root().id);
+      requestAnimationFrame(() => {
+        zoomToFit();
+        if (target) centerOn(target.x, target.y);
+      });
+      if (wanted && !target) toast(escapeHtml(t('nodeNotFound')), 'warning', 4000);
+      if (panelWanted || (target && target.description)) togglePanel(true);
+      else loadRefs();
       connectEvents();
       // `?export=<format>` (links from the overview): export once, then drop the parameter
-      const params = new URLSearchParams(window.location.search);
       const fmt = params.get('export');
+      if (fmt || wanted) history.replaceState(null, '', window.location.pathname);
       if (fmt) {
-        history.replaceState(null, '', window.location.pathname);
         requestAnimationFrame(() => requestAnimationFrame(() => exportAs(fmt, { scale: 2, background: '#ffffff' })));
       }
     })

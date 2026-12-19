@@ -1,10 +1,8 @@
-/// Server-side rendered pages (Diet templates + tabler.io + htmx).
+/// Server-side rendered pages for mindmaps, search, help and the language switch
+/// (Diet templates + tabler.io + htmx).
 module uim.mindmap.presentation.web.webcontroller;
 
-import std.algorithm : map;
-import std.array : array;
-import std.ascii : isAlphaNum;
-import std.string : replace;
+import vibe.http.common : Cookie;
 import vibe.http.router : URLRouter;
 import vibe.http.server : HTTPServerRequest, HTTPServerResponse, render;
 import vibe.http.status : HTTPStatus;
@@ -17,6 +15,9 @@ import uim.mindmap.application.dtos;
 import uim.mindmap.application.services.mindmapexportservice : exportFileBase;
 import uim.mindmap.domain.exceptions;
 import uim.mindmap.ports;
+import uim.mindmap.presentation.http.errorhandling : userMessage;
+import uim.mindmap.presentation.i18n;
+import uim.mindmap.presentation.web.pageinfo;
 
 final class WebController
 {
@@ -26,16 +27,20 @@ final class WebController
         IMindmapQueries _queries;
         IMindmapExportService _export;
         IMindmapImportService _import;
+        IProjectUseCases _projects;
+        ISearchQueries _search;
         bool _desktop;
     }
 
     this(IMindmapCommands commands, IMindmapQueries queries, IMindmapExportService exportService,
-        IMindmapImportService importService, bool desktopMode)
+        IMindmapImportService importService, IProjectUseCases projects, ISearchQueries search, bool desktopMode)
     {
         _commands = commands;
         _queries = queries;
         _export = exportService;
         _import = importService;
+        _projects = projects;
+        _search = search;
         _desktop = desktopMode;
     }
 
@@ -46,34 +51,53 @@ final class WebController
         router.post("/mindmaps/import", &importUpload);
         router.get("/mindmaps/:id", &editor);
         router.delete_("/mindmaps/:id", &remove);
+        router.post("/mindmaps/:id/project", &assignProject);
         router.get("/mindmaps/:id/export.md", &exportMarkdown);
         router.get("/mindmaps/:id/export.opml", &exportOpml);
         router.get("/mindmaps/:id/export.json", &exportJson);
         router.get("/mindmaps/:id/export.mm", &exportFreeMind);
+        router.get("/search", &searchPage);
+        router.get("/help", &help);
+        router.get("/lang/:code", &switchLanguage);
     }
 
 private @trusted:
     void index(HTTPServerRequest req, HTTPServerResponse res)
     {
-        auto maps = _queries.listMindmaps();
-        string pageTitle = "Mindmaps";
+        auto t = translatorFor(req);
+        auto filter = req.query.get("project", "");
+        auto maps = _queries.listMindmaps(filter);
+        auto projects = _projects.listProjects();
+        auto page = pageInfo(req, t("index.title"), "maps");
         bool desktop = _desktop;
-        res.render!("index.dt", pageTitle, maps, desktop);
+        res.render!("index.dt", t, page, maps, projects, filter, desktop);
     }
 
     void create(HTTPServerRequest req, HTTPServerResponse res)
     {
+        auto projectId = req.form.get("projectId", "");
         try
         {
-            auto dto = _commands.createMindmap(CreateMindmapRequest(req.form.get("title", "")));
+            auto dto = _commands.createMindmap(CreateMindmapRequest(req.form.get("title", ""), projectId));
             res.redirect("/mindmaps/" ~ dto.id, HTTPStatus.seeOther);
         }
-        catch (ValidationException e)
-            res.redirect("/", HTTPStatus.seeOther);
+        catch (DomainException e)
+            res.redirect(projectId.length ? "/projects/" ~ projectId : "/", HTTPStatus.seeOther);
+    }
+
+    void assignProject(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        try
+            _commands.assignProject(req.params["id"], AssignProjectRequest(req.form.get("projectId", "")));
+        catch (DomainException)
+        {
+        }
+        res.redirect(safeLocalPath(req.form.get("back", "/")), HTTPStatus.seeOther);
     }
 
     void editor(HTTPServerRequest req, HTTPServerResponse res)
     {
+        auto t = translatorFor(req);
         MindmapDto map;
         try
             map = _queries.getMindmap(req.params["id"]);
@@ -82,10 +106,10 @@ private @trusted:
             res.redirect("/", HTTPStatus.seeOther);
             return;
         }
-        string pageTitle = map.title;
+        auto page = pageInfo(req, map.title, "maps");
         string mapId = map.id;
         bool desktop = _desktop;
-        res.render!("editor.dt", pageTitle, mapId, desktop);
+        res.render!("editor.dt", t, page, mapId, desktop);
     }
 
     /// htmx: `hx-delete` + `hx-swap="outerHTML"` removes the card with the empty answer.
@@ -97,6 +121,46 @@ private @trusted:
         {
         }
         res.writeBody("", "text/html; charset=UTF-8");
+    }
+
+    /// Global (`/search?q=`) and project-scoped (`/search?q=&project=<id>`) search.
+    void searchPage(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        auto t = translatorFor(req);
+        SearchRequest r;
+        r.query = req.query.get("q", "");
+        r.projectId = req.query.get("project", "");
+        SearchResultDto result;
+        try
+            result = _search.search(r);
+        catch (NotFoundException)
+        {
+            r.projectId = ""; // unknown project: fall back to the global search
+            result = _search.search(r);
+        }
+        auto projects = _projects.listProjects();
+        auto page = pageInfo(req, t("search.title"), "search", result.query);
+        res.render!("search.dt", t, page, result, projects);
+    }
+
+    void help(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        auto t = translatorFor(req);
+        auto page = pageInfo(req, t("help.title"), "help");
+        res.render!("help.dt", t, page);
+    }
+
+    /// `/lang/de?back=/projects` stores the language in a cookie and returns to the page.
+    void switchLanguage(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        Lang lang;
+        if (parseLang(req.params["code"], lang))
+        {
+            auto c = res.setCookie(langCookie, lang == Lang.en ? "en" : "de", "/");
+            c.maxAge = 365 * 24 * 3600;
+            c.sameSite = Cookie.SameSite.lax;
+        }
+        res.redirect(safeLocalPath(req.query.get("back", "/")), HTTPStatus.seeOther);
     }
 
     void exportMarkdown(HTTPServerRequest req, HTTPServerResponse res)
@@ -123,12 +187,14 @@ private @trusted:
     /// htmx requests get `HX-Redirect` on success and an alert fragment on failure.
     void importUpload(HTTPServerRequest req, HTTPServerResponse res)
     {
+        auto t = translatorFor(req);
         bool htmx = req.headers.get("HX-Request", "") == "true";
         try
         {
             ImportRequest r;
             r.format = req.form.get("format", "auto");
             r.title = req.form.get("title", "");
+            r.projectId = req.form.get("projectId", "");
             if (auto f = "file" in req.files)
             {
                 auto bytes = cast(string) std.file.read(f.tempPath.toString);
@@ -159,7 +225,7 @@ private @trusted:
         }
         catch (Exception e)
         {
-            auto msg = cast(DomainException) e ? e.msg : "Import fehlgeschlagen: " ~ e.msg;
+            auto msg = cast(DomainException) e ? t.error(e) : t("err.import.failed", userMessage(t, e));
             if (htmx)
                 res.writeBody(`<div class="alert alert-danger mb-0" role="alert">` ~ htmlEscape(msg) ~ `</div>`,
                     "text/html; charset=UTF-8");
@@ -179,7 +245,6 @@ private @trusted:
             res.writeBody(content, contentType);
         }
         catch (NotFoundException)
-            res.writeBody("Mindmap nicht gefunden", HTTPStatus.notFound, "text/plain; charset=UTF-8");
+            res.writeBody(translatorFor(req)("err.mindmapNotFoundPlain"), HTTPStatus.notFound, "text/plain; charset=UTF-8");
     }
 }
-

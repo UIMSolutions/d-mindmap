@@ -1,0 +1,44 @@
+//- Search results, grouped by mindmap. Expects `result` (SearchResultDto) and `t`.
+- if (result.query.length == 0)
+	p.text-secondary= t("search.enterQuery")
+- else if (result.hits.length == 0)
+	.empty
+		.empty-icon
+			i.ti.ti-mood-empty(style="font-size: 3rem")
+		p.empty-title= t("search.noHits")
+		p.empty-subtitle.text-secondary= t("search.noHitsHint")
+- else
+	p.text-secondary
+		| #{t("search.hitCount", result.hits.length.to!string)}
+		- if (result.truncated)
+			|  #{t("search.truncated")}
+	.list-group.mm-search-results
+		- string lastMap = "\x01";
+		- foreach (h; result.hits)
+			- if (h.kind == "project")
+				a.list-group-item.list-group-item-action(href="/projects/#{h.projectId}")
+					.d-flex.align-items-center.gap-2
+						span.badge.bg-azure-lt
+							i.ti.ti-folder.me-1
+							| #{t("common.project")}
+						strong= h.projectName
+					- if (h.field == "description")
+						.text-secondary.small.mt-1= h.snippet
+			- else
+				- if (h.mindmapId != lastMap)
+					- lastMap = h.mindmapId;
+					.list-group-item.bg-light.mm-search-group
+						.d-flex.align-items-center.gap-2
+							i.ti.ti-circles-relation
+							a.fw-bold.text-reset(href="/mindmaps/#{h.mindmapId}")= h.mindmapTitle
+							- if (h.projectId.length && result.projectId.length == 0)
+								a.badge.bg-azure-lt(href="/projects/#{h.projectId}")
+									i.ti.ti-folder.me-1
+									| #{h.projectName}
+				- if (h.kind == "node")
+					a.list-group-item.list-group-item-action.ps-5(href="/mindmaps/#{h.mindmapId}?node=#{h.nodeId}")
+						.d-flex.align-items-center.gap-2
+							span.badge(class=(h.field == "description" ? "bg-purple-lt" : h.field == "assignee" ? "bg-green-lt" : "bg-blue-lt"))= t("search.field." ~ h.field)
+							span= h.nodeText
+						- if (h.field != "text")
+							.text-secondary.small.mt-1= h.snippet

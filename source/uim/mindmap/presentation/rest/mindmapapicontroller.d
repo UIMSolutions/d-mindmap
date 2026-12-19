@@ -37,6 +37,8 @@ final class MindmapApiController
         router.post(base ~ "/import", &importNew);
         router.get(base ~ "/:id", &get);
         router.put(base ~ "/:id", &rename);
+        router.put(base ~ "/:id/project", &assignProject);
+        router.get(base ~ "/:id/backlinks", &backlinks);
         router.delete_(base ~ "/:id", &remove);
         router.post(base ~ "/:id/nodes", &addNode);
         router.patch(base ~ "/:id/nodes/:nodeId", &updateNode);
@@ -51,12 +53,27 @@ final class MindmapApiController
 private @trusted:
     void list(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, { res.writeJsonBody(_queries.listMindmaps()); });
+        withJsonErrors(req, res, {
+            res.writeJsonBody(_queries.listMindmaps(req.query.get("projectId", "")));
+        });
+    }
+
+    void assignProject(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        withJsonErrors(req, res, {
+            res.writeJsonBody(_commands.assignProject(req.params["id"],
+                deserializeJson!AssignProjectRequest(req.json)));
+        });
+    }
+
+    void backlinks(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        withJsonErrors(req, res, { res.writeJsonBody(_queries.backlinks(req.params["id"])); });
     }
 
     void create(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             auto dto = _commands.createMindmap(deserializeJson!CreateMindmapRequest(req.json));
             res.writeJsonBody(dto, HTTPStatus.created);
         });
@@ -64,12 +81,12 @@ private @trusted:
 
     void get(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, { res.writeJsonBody(_queries.getMindmap(req.params["id"])); });
+        withJsonErrors(req, res, { res.writeJsonBody(_queries.getMindmap(req.params["id"])); });
     }
 
     void rename(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_commands.renameMindmap(req.params["id"],
                 deserializeJson!RenameMindmapRequest(req.json)));
         });
@@ -77,7 +94,7 @@ private @trusted:
 
     void remove(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             _commands.deleteMindmap(req.params["id"]);
             res.writeVoidBody();
             res.statusCode = HTTPStatus.noContent;
@@ -86,7 +103,7 @@ private @trusted:
 
     void addNode(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_commands.addNode(req.params["id"],
                 deserializeJson!AddNodeRequest(req.json)), HTTPStatus.created);
         });
@@ -94,7 +111,7 @@ private @trusted:
 
     void updateNode(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_commands.updateNode(req.params["id"], req.params["nodeId"],
                 deserializeJson!UpdateNodeRequest(req.json)));
         });
@@ -102,14 +119,14 @@ private @trusted:
 
     void deleteNode(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_commands.deleteNode(req.params["id"], req.params["nodeId"]));
         });
     }
 
     void reparent(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_commands.reparentNode(req.params["id"], req.params["nodeId"],
                 deserializeJson!ReparentNodeRequest(req.json)));
         });
@@ -117,7 +134,7 @@ private @trusted:
 
     void moveNodes(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_commands.moveNodes(req.params["id"],
                 deserializeJson!MoveNodesRequest(req.json)));
         });
@@ -125,7 +142,7 @@ private @trusted:
 
     void layout(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_commands.applyLayout(req.params["id"],
                 deserializeJson!LayoutRequest(req.json)));
         });
@@ -133,14 +150,14 @@ private @trusted:
 
     void importNew(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_importer.importAsNew(deserializeJson!ImportRequest(req.json)), HTTPStatus.created);
         });
     }
 
     void importInto(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             res.writeJsonBody(_importer.importInto(req.params["id"], deserializeJson!ImportIntoRequest(req.json)));
         });
     }
@@ -148,7 +165,7 @@ private @trusted:
     /// Stores an export in the export directory (used by the WebView desktop shell).
     void saveExport(HTTPServerRequest req, HTTPServerResponse res)
     {
-        withJsonErrors(res, {
+        withJsonErrors(req, res, {
             auto r = deserializeJson!SaveExportRequest(req.json);
             res.writeJsonBody(_exporter.saveExport(req.params["id"], r.format, decodePayload(r.data)),
                 HTTPStatus.created);

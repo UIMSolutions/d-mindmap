@@ -1,9 +1,9 @@
 doctype html
-html(lang="de")
+html(lang=t.code, data-locale=t.locale)
 	head
 		meta(charset="utf-8")
 		meta(name="viewport", content="width=device-width, initial-scale=1")
-		title #{pageTitle} · D-Mindmap
+		title #{page.title} · D-Mindmap
 		link(rel="icon", href="/img/favicon.svg", type="image/svg+xml")
 		link(rel="stylesheet", href="/vendor/tabler/tabler.min.css")
 		link(rel="stylesheet", href="/vendor/tabler-icons/tabler-icons.min.css")
@@ -11,6 +11,8 @@ html(lang="de")
 		block head
 	body
 		block content
+		script#mm-i18n(type="application/json")!= t.jsCatalogJson
 		script(src="/vendor/tabler/tabler.min.js")
 		script(src="/vendor/htmx/htmx.min.js")
+		script(src="/js/app.js")
 		block scripts

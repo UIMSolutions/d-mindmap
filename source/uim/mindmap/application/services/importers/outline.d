@@ -16,6 +16,7 @@ final class OutlineNode
     Nullable!string color;
     Nullable!string shape;
     bool collapsed;
+    string description;
     bool hasPosition;
     double x = 0, y = 0;
 

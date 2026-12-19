@@ -1,0 +1,138 @@
+section#start
+	h3 Erste Schritte
+	p
+		| D-Mindmap ist ein Werkzeug, um Ideen, Aufgaben und Zusammenhänge als Mindmap zu ordnen.
+		|  Jede Mindmap hat einen zentralen Wurzelknoten (den Titel) und beliebig viele
+		|  <em>Elemente</em> (Knoten), die als Baum darunter hängen.
+	ol
+		li Auf der Startseite einen Titel eingeben und <b>Erstellen</b> klicken – der Editor öffnet sich.
+		li Mit <kbd>Tab</kbd> ein Kind-Element, mit <kbd>Enter</kbd> ein Geschwister-Element anlegen und direkt lostippen.
+		li Alles wird automatisch gespeichert; der Status steht oben rechts („Gespeichert“).
+section#editor
+	h3 Der Editor
+	p
+		| Klicken wählt ein Element aus, Doppelklick (oder <kbd>F2</kbd>) bearbeitet den Text.
+		|  Elemente lassen sich mit der Maus verschieben – der ganze Teilbaum wandert mit.
+		|  Hält man beim Ziehen <kbd>Shift</kbd> gedrückt und lässt über einem anderen Element los, wird
+		|  das Element dort eingehängt.
+	ul
+		li <b>Farbe und Form</b> in der Werkzeugleiste gelten für das ausgewählte Element („Ganzen Ast färben“ färbt den Teilbaum mit).
+		li <b>Radial</b> und <b>Baum</b> ordnen alle Elemente automatisch an.
+		li Die <b>Minimap</b> unten rechts zeigt die ganze Karte; ein Klick springt an die Stelle.
+		li Ein Zahlen-Badge an einem Element zeigt, wie viele Unterelemente eingeklappt sind (<kbd>Leertaste</kbd>).
+section#details
+	h3 Beschreibungen &amp; Detail-Panel
+	p
+		| Jedes Element kann neben seinem kurzen Text eine ausführliche <b>Beschreibung</b> haben
+		|  (mehrzeilig, bis 20.000 Zeichen). Öffne dazu das <b>Detail-Panel</b> über die Schaltfläche
+		|  „Details“ oder die Taste <kbd>I</kbd>. Die Beschreibung wird beim Verlassen des Feldes gespeichert
+		|  (oder sofort mit <kbd>Strg</kbd>+<kbd>Enter</kbd>).
+	p
+		| Elemente mit Beschreibung tragen ein kleines Notiz-Symbol; fährt man mit der Maus darüber,
+		|  erscheint die Beschreibung als Tooltip. Beschreibungen werden bei JSON- und OPML-Export/-Import
+		|  mitgenommen (OPML: Attribut <code>_note</code>).
+section#projects
+	h3 Projekte
+	p
+		| Projekte bündeln zusammengehörige Mindmaps. Unter <a href="/projects">Projekte</a> legst du
+		|  Projekte mit Name und Beschreibung an, bearbeitest oder löschst sie.
+	ul
+		li Eine Mindmap gehört zu höchstens einem Projekt. Zuordnen kannst du sie beim Erstellen, über das Ordner-Menü auf ihrer Karte in der Übersicht oder im Editor im Detail-Panel (Abschnitt „Mindmap“).
+		li Auf der Übersicht filtern die Schaltflächen über den Karten nach Projekt bzw. „Ohne Projekt“.
+		li Die Projektseite zeigt alle Mindmaps des Projekts und bietet eine <b>projektspezifische Suche</b>.
+		li Wird ein Projekt gelöscht, bleiben seine Mindmaps erhalten – sie sind danach keinem Projekt mehr zugeordnet.
+section#persons
+	h3 Personen
+	p
+		| Unter <a href="/persons">Personen</a> pflegst du die Personen, die Elementen zugeordnet werden können
+		|  (Name, optional E-Mail und Rolle). Im Detail-Panel des Editors wählst du Personen für das
+		|  ausgewählte Element aus; sie erscheinen als Kürzel-Avatare unter dem Element.
+	p
+		| Die Seite einer Person listet alle Elemente, denen sie zugeordnet ist. Wird eine Person gelöscht,
+		|  werden ihre Zuordnungen in allen Mindmaps entfernt.
+section#links
+	h3 Mindmaps verknüpfen
+	p
+		| Ein Element kann auf eine <b>andere Mindmap</b> verweisen – z. B. „Backend“ in der
+		|  Projektübersicht auf eine eigene, detaillierte Backend-Mindmap. Wähle im Detail-Panel unter
+		|  „Verknüpfte Mindmap“ das Ziel aus.
+	ul
+		li Verknüpfte Elemente tragen ein Pfeil-Symbol; ein Klick darauf öffnet die Ziel-Mindmap.
+		li Der Abschnitt „Verweise hierher“ im Detail-Panel zeigt, welche Elemente anderer Mindmaps auf die aktuelle Mindmap zeigen – so navigierst du auch zurück.
+		li Wird eine Mindmap gelöscht, werden alle Verknüpfungen auf sie automatisch entfernt.
+section#search
+	h3 Suche
+	p
+		| Die <b>übergreifende Suche</b> (Suchfeld in der Kopfzeile oder <a href="/search">Suche</a>) durchsucht
+		|  alle Projekte, Mindmap-Titel, Element-Texte, Beschreibungen und zugeordnete Personen.
+		|  Die <b>projektspezifische Suche</b> auf einer Projektseite (oder über die Auswahl „Bereich“)
+		|  beschränkt sich auf die Mindmaps dieses Projekts.
+	ul
+		li Groß-/Kleinschreibung spielt keine Rolle.
+		li Mehrere Wörter müssen alle vorkommen (UND-Verknüpfung), z. B. <code>ada startseite</code> findet Elemente „Startseite“, denen Ada zugeordnet ist.
+		li Ein Klick auf einen Treffer öffnet die Mindmap und wählt das Element aus.
+section#exchange
+	h3 Import &amp; Export
+	p
+		| Export als PNG, SVG, Markdown, OPML, FreeMind (<code>.mm</code>) und verlustfreies JSON;
+		|  Import aus Markdown/Text, OPML, FreeMind/Freeplane und JSON – als neue Mindmap (Übersicht)
+		|  oder als Teilbaum unter dem ausgewählten Element (Editor → „Import“). Im Desktop-Modus landen
+		|  Exporte im Exportverzeichnis (Standard: <code>~/Downloads</code>).
+section#keys
+	h3 Tastenkürzel
+	table.table.table-sm
+		tbody
+			tr
+				td
+					kbd Tab
+				td Kind-Element hinzufügen
+			tr
+				td
+					kbd Enter
+				td Geschwister-Element hinzufügen
+			tr
+				td
+					kbd F2
+				td Text bearbeiten
+			tr
+				td
+					kbd Entf
+				td Element mit Teilbaum löschen
+			tr
+				td
+					kbd Leertaste
+				td Ein-/Ausklappen
+			tr
+				td
+					kbd Pfeiltasten
+				td Navigieren
+			tr
+				td
+					kbd +
+					|  
+					kbd -
+					|  
+					kbd 0
+				td Zoomen / Einpassen
+			tr
+				td
+					kbd I
+				td Detail-Panel ein-/ausblenden
+			tr
+				td
+					kbd F1
+					|  
+					kbd ?
+				td Hilfe im Editor
+section#language
+	h3 Sprache
+	p
+		| Die Oberfläche gibt es auf Deutsch und Englisch. Ohne eigene Wahl richtet sie sich nach der
+		|  Browsersprache; umschalten kannst du über das Sprach-Symbol in der Kopfzeile. Die Wahl wird in
+		|  einem Cookie gespeichert.
+section#data
+	h3 Datenspeicherung
+	p
+		| Mindmaps liegen als JSON-Dateien im Datenverzeichnis (Standard
+		|  <code>~/.local/share/d-mindmap/mindmaps/</code>), Projekte und Personen in den Unterordnern
+		|  <code>projects/</code> und <code>persons/</code>. Ältere Mindmap-Dateien werden ohne Umwandlung weiter gelesen.

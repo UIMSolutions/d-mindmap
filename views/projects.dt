@@ -1,0 +1,78 @@
+extends layout
+
+block content
+	- import std.conv : to;
+	.page
+		include navbar
+		.page-wrapper
+			.page-header.d-print-none
+				.container-xl
+					.row.g-2.align-items-center
+						.col
+							.page-pretitle= t("projects.pretitle")
+							h2.page-title= t("projects.title")
+						.col-auto
+							button.btn.btn-primary(type="button", data-bs-toggle="modal", data-bs-target="#project-new")
+								i.ti.ti-plus.me-1
+								| #{t("projects.new")}
+			.page-body
+				.container-xl
+					.alert.alert-info.mm-help-hint(role="note", data-hint="projects")
+						.d-flex.gap-2
+							i.ti.ti-bulb.mt-1
+							div
+								| #{t("projects.hint")}
+								|
+								a.ms-1(href="/help#projects")= t("common.moreHelp")
+						button.btn-close(type="button", data-dismiss-hint="projects", aria-label=t("common.close"))
+					- if (error.length)
+						.alert.alert-danger(role="alert")= error
+					- if (projects.length == 0)
+						.empty
+							.empty-icon
+								i.ti.ti-folders(style="font-size: 3rem")
+							p.empty-title= t("projects.emptyTitle")
+							p.empty-subtitle.text-secondary= t("projects.emptySubtitle")
+					.row.row-cards
+						- foreach (p; projects)
+							.col-sm-6.col-lg-4(id="project-#{p.id}")
+								.card
+									.card-status-top.bg-azure
+									.card-body
+										h3.card-title.mb-1
+											a.text-reset(href="/projects/#{p.id}")
+												i.ti.ti-folder.me-1
+												| #{p.name}
+										- if (p.description.length)
+											p.text-secondary.mm-clamp.mb-2= p.description
+										.text-secondary.small
+											i.ti.ti-circles-relation.me-1
+											| #{t("projects.mapCount", p.mindmapCount.to!string)}
+									.card-footer.d-flex.gap-2
+										a.btn.btn-primary.btn-sm(href="/projects/#{p.id}")
+											i.ti.ti-folder-open.me-1
+											| #{t("common.open")}
+										button.btn.btn-ghost-danger.btn-sm.ms-auto(hx-delete="/projects/#{p.id}", hx-target="#project-#{p.id}", hx-swap="outerHTML", hx-confirm=t("projects.confirmDelete"), title=t("common.delete"), aria-label=t("common.delete"))
+											i.ti.ti-trash
+
+	#project-new.modal.modal-blur.fade(tabindex="-1", aria-hidden="true")
+		.modal-dialog.modal-dialog-centered
+			form.modal-content(method="post", action="/projects")
+				.modal-header
+					h5.modal-title
+						i.ti.ti-folder-plus.me-2
+						| #{t("projects.new")}
+					button.btn-close(type="button", data-bs-dismiss="modal", aria-label=t("common.close"))
+				.modal-body
+					.mb-3
+						label.form-label.required(for="project-name")= t("common.name")
+						input#project-name.form-control(type="text", name="name", required=true, maxlength="200")
+					.mb-0
+						label.form-label(for="project-description")= t("common.description")
+						textarea#project-description.form-control(name="description", rows="4", maxlength="20000")
+						.form-hint= t("projects.descriptionHint")
+				.modal-footer
+					button.btn.btn-link.link-secondary(type="button", data-bs-dismiss="modal")= t("common.cancel")
+					button.btn.btn-primary.ms-auto(type="submit")
+						i.ti.ti-check.me-1
+						| #{t("common.create")}

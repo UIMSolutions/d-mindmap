@@ -1,0 +1,33 @@
+extends layout
+
+block content
+	- import std.conv : to;
+	.page
+		include navbar
+		.page-wrapper
+			.page-header.d-print-none
+				.container-xl
+					.page-pretitle= t("search.pretitle")
+					h2.page-title= t("search.title")
+			.page-body
+				.container-xl
+					form.card.card-body.mb-3(method="get", action="/search", role="search")
+						.row.g-2.align-items-end
+							.col-md
+								label.form-label(for="search-q")= t("search.query")
+								.input-icon
+									span.input-icon-addon
+										i.ti.ti-search
+									input#search-q.form-control(type="search", name="q", value=result.query, placeholder=t("nav.searchPlaceholder"), autofocus=true)
+							.col-md-4
+								label.form-label(for="search-scope")= t("search.scope")
+								select#search-scope.form-select(name="project")
+									option(value="")= t("search.scopeAll")
+									- foreach (p; projects)
+										option(value=p.id, selected=(result.projectId == p.id))= p.name
+							.col-md-auto
+								button.btn.btn-primary.w-100(type="submit")
+									i.ti.ti-search.me-1
+									| #{t("nav.search")}
+						.form-hint.mt-2= t("search.hint")
+					include searchresults

@@ -15,13 +15,16 @@ final class MindmapImportService : IMindmapImportService
     private
     {
         IMindmapRepository _repository;
+        IProjectRepository _projects;
         IMindmapEventPublisher _events;
         SysTime delegate() _clock;
     }
 
-    this(IMindmapRepository repository, IMindmapEventPublisher events = null, SysTime delegate() clock = null)
+    this(IMindmapRepository repository, IProjectRepository projects = null,
+        IMindmapEventPublisher events = null, SysTime delegate() clock = null)
     {
         _repository = repository;
+        _projects = projects;
         _events = events;
         _clock = clock !is null ? clock : () => Clock.currTime;
     }
@@ -32,7 +35,7 @@ final class MindmapImportService : IMindmapImportService
         checkSize(outline.size, 0);
         auto now = _clock();
         auto title = request.title.strip.length ? request.title : outline.text;
-        auto m = new Mindmap(MindmapId.generate(), title, now);
+        auto m = new Mindmap(MindmapId.generate(), title, now, projectRef(_projects, request.projectId));
         bool positioned = outline.hasPosition || hasAnyPosition(outline);
         graft(m, m.root.id, outline, now, positioned);
         if (!positioned)
@@ -85,6 +88,8 @@ private:
                 m.changeNodeColor(n.id, NodeColor.parse(c.color.get), false, now);
             if (!c.shape.isNull)
                 m.changeNodeShape(n.id, parseNodeShape(c.shape.get), now);
+            if (c.description.length)
+                m.changeNodeDescription(n.id, c.description, now);
             graft(m, n.id, c, now, usePositions);
             if (c.collapsed && c.children.length)
                 m.setCollapsed(n.id, true, now); // after the children: addChild expands the parent
@@ -133,4 +138,13 @@ unittest
         assert(n.text == merged.nodes[i].text && n.color == merged.nodes[i].color);
         assert(n.x == merged.nodes[i].x && n.y == merged.nodes[i].y);
     }
+
+    // descriptions survive OPML (`_note`) and JSON round trips
+    auto withNote = svc.importAsNew(ImportRequest("opml", "", `<opml version="2.0"><body><outline text="R">` ~
+        `<outline text="A" _note="Zeile 1&#10;Zeile 2"/></outline></body></opml>`));
+    assert(withNote.nodes[1].description == "Zeile 1\nZeile 2");
+    auto opmlCopy = svc.importAsNew(ImportRequest("opml", "", exporter.toOpml(withNote.id)));
+    assert(opmlCopy.nodes[1].description == "Zeile 1\nZeile 2");
+    auto jsonCopy = svc.importAsNew(ImportRequest("json", "", exporter.toJson(withNote.id)));
+    assert(jsonCopy.nodes[1].description == "Zeile 1\nZeile 2");
 }
